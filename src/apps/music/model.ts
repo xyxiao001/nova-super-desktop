@@ -28,7 +28,7 @@ export type PlaybackBookmark = {
 export type Preferences = {
   volume: number;
   mode: "order" | "repeat" | "one" | "shuffle";
-  theme: "light" | "dark" | "rose";
+  theme: "light" | "dark" | "rose" | "midnight";
   spectrumVisible?: boolean;
   playlists: Playlist[];
 };

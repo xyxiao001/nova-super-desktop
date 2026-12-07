@@ -40,6 +40,7 @@ import { MonthlyReport } from "./MonthlyReport";
 import { musicDesktopSession, useMusicDesktopSession } from "./musicDesktopSession";
 import MusicDesktopCard from "./MusicDesktopCard";
 import "./music.css";
+import "./midnight.css";
 function useBlobUrl(blob: Blob | null | undefined) {
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -561,10 +562,11 @@ export default function MusicSession() {
         </nav>
         <div className="nm-sidebar-bottom">
           <div className="nm-themes">
-            {(["light", "dark", "rose"] as const).map((theme, i) => (
+            {(["light", "dark", "rose", "midnight"] as const).map((theme, i) => (
               <button
                 key={theme}
-                aria-label={`切换${["浅色", "深色", "玫瑰"][i]}皮肤`}
+                aria-label={`切换${["浅色", "深色", "玫瑰", "星夜"][i]}皮肤`}
+                title={["浅色", "深色", "玫瑰", "星夜"][i]}
                 aria-pressed={prefs.theme === theme}
                 className={`swatch-${theme} ${prefs.theme === theme ? "active" : ""}`}
                 onClick={() => updatePrefs({ ...prefs, theme })}
