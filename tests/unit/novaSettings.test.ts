@@ -19,7 +19,7 @@ describe("nova settings", () => {
       getItem: () => saved,
       setItem: (_key: string, value: string) => { saved = value; },
     });
-    for (const desktopLook of ["retro", "cartoon", "paper", "original"] as const) {
+    for (const desktopLook of ["retro", "cartoon", "paper", "liquid", "original"] as const) {
       saveNovaSettings({ ...readNovaSettings(), desktopLook });
       expect(readNovaSettings()).toEqual({ ...DEFAULT_SETTINGS, desktopLook, desktopStyle: "future", wallpaper: "dawn" });
     }

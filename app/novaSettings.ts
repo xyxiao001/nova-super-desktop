@@ -1,7 +1,7 @@
 export type NovaTheme = "system"|"light"|"dark";
 export type NovaWallpaper = "nova"|"harbor"|"dawn"|"grove"|"dusk"|"graphite"|"starport"|"rain"|"abyss";
 export type NovaDesktopStyle = "classic"|"future";
-export type NovaDesktopLook = "original"|"retro"|"cartoon"|"paper";
+export type NovaDesktopLook = "original"|"retro"|"cartoon"|"paper"|"liquid";
 export type NovaSettings = { desktopLook:NovaDesktopLook; desktopStyle:NovaDesktopStyle; theme:NovaTheme; wallpaper:NovaWallpaper; sound:boolean; volume:number };
 export type NovaSound = "open"|"close"|"move"|"success"|"error";
 

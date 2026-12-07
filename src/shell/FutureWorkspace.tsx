@@ -1,4 +1,5 @@
 import AppIcon from "./AppIcon";
+import LiquidGlassSurface from "./liquidGlass/LiquidGlassSurface";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { APP_REGISTRY, LAUNCHER_APPS, START_APP_GROUPS, type WindowAppId } from "../platform/apps/appRegistry";
 import { allWindowInstances, type WindowInstanceId, type WindowInstanceMap } from "../platform/windows/windowInstanceState";
@@ -46,6 +47,7 @@ export default function FutureWorkspace({ view, overview, instances, focused, on
     else if (overview && event.key === "Escape") { event.stopPropagation(); dismiss(); }
   }}>
     <header className="future-workspace-toolbar">
+      <LiquidGlassSurface/>
       <span className="future-workspace-brand" aria-hidden="true">◎</span>
       <nav aria-label="空间视图">
         <button aria-pressed={view === "apps"} onClick={() => changeView("apps")}>应用空间</button>
@@ -55,13 +57,13 @@ export default function FutureWorkspace({ view, overview, instances, focused, on
       <button className="future-workspace-search" onClick={onSearch}><span aria-hidden="true">⌕</span> 搜索</button>
       {overview && <button ref={closeRef} className="future-workspace-dismiss" aria-label="退出空间总览" onClick={dismiss}>×</button>}
     </header>
-    {view === "files" && windows.length > 0 && <button className="future-resume-work" onClick={() => resume(windows[0].id)}><span aria-hidden="true">↗</span><span><strong>继续最近窗口</strong><small>{windows[0].taskbarTitle ?? windows[0].title ?? APP_REGISTRY[windows[0].app].label}</small></span></button>}
+    {view === "files" && windows.length > 0 && <button className="future-resume-work" onClick={() => resume(windows[0].id)}><LiquidGlassSurface interactive/><span aria-hidden="true">↗</span><span><strong>继续最近窗口</strong><small>{windows[0].taskbarTitle ?? windows[0].title ?? APP_REGISTRY[windows[0].app].label}</small></span></button>}
     {view === "apps" && <div key="apps" className="future-workspace-body">
       {START_APP_GROUPS.map((group) => <section className="future-app-group" key={group.id} aria-label={group.label}>
         <h2>{group.label}</h2>
         <div className="future-app-grid">{LAUNCHER_APPS.filter((app) => app.startGroup === group.id).map((app) => {
           const count = windows.filter((instance) => instance.app === app.id).length;
-          return <button className="future-app-card" key={app.id} onPointerMove={trackCardLight} onClick={() => count > 1 ? changeView("windows") : onLaunch(app.id)}>
+          return <button className="future-app-card" key={app.id} onPointerMove={trackCardLight} onClick={() => count > 1 ? changeView("windows") : onLaunch(app.id)}><LiquidGlassSurface interactive/>
             <AppIcon name={app.id} />
             <span><strong>{app.label}</strong><small>{count > 1 ? `${count} 个窗口 · 选择窗口` : count === 1 ? "1 个窗口 · 继续" : "打开应用"}</small></span>
             <b aria-hidden="true">↗</b>

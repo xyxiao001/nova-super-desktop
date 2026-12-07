@@ -1,5 +1,7 @@
 "use client";
 
+import LiquidGlassSurface from "./liquidGlass/LiquidGlassSurface";
+
 import {
   PointerEvent as ReactPointerEvent,
   useEffect,
@@ -483,6 +485,7 @@ export default function WindowFrame({
           if (!isCompactDesktopViewport()) onMaximize();
         }}
       >
+        <LiquidGlassSurface live/>
         <div className="window-identity">
           <AppIcon name={app} />
           <strong>{title}</strong>

@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import type { WindowAppId } from "../platform/apps/appRegistry";
+import { LiquidGlassContext } from "./liquidGlass/LiquidGlassSurface";
+import MacAppIcon from "./liquidGlass/MacAppIcon";
 import "./appIcons.css";
 
 export type AppIconName = WindowAppId | "text-file" | "folder-file";
@@ -33,5 +35,7 @@ const marks: Record<AppIconName, ReactNode> = {
   wolfslot: <><rect x="5" y="12" width="38" height="28" rx="6" fill="currentColor" opacity=".2" /><path d="M17 17v16M31 17v16M10 20h3l-2 9m10-9h6l-4 9m12-9h3l-2 9" /><path d="M12 8h24" strokeWidth="3" /></>,
 };
 export default function AppIcon({ name, className = "" }: { name: AppIconName; className?: string }) {
+  const liquidTheme = useContext(LiquidGlassContext);
+  if (liquidTheme) return <MacAppIcon name={name} className={className}/>;
   return <i className={`nova-app-icon icon-${name} ${className}`} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" focusable="false">{marks[name]}</svg></i>;
 }

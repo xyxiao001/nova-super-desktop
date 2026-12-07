@@ -1,5 +1,7 @@
 "use client";
 
+import LiquidGlassSurface from "./liquidGlass/LiquidGlassSurface";
+
 import type { DesktopItem } from "../../app/desktopFiles";
 import type { CalendarDay, DesktopNotification } from "../../app/desktopSystem";
 
@@ -28,6 +30,7 @@ export default function DesktopSystemPanel({
 }: DesktopSystemPanelProps) {
   return (
     <aside className="system-panel" aria-label="日期与通知">
+      <LiquidGlassSurface/>
       <section className="calendar-panel">
         <header>
           <strong>{calendarTitle}</strong>

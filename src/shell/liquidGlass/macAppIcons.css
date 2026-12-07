@@ -1,0 +1,39 @@
+.windows-desktop.desktop-look-liquid .nova-app-icon.mac-app-icon {
+  overflow:visible; border:0; border-radius:0; background:none; box-shadow:none;
+}
+.windows-desktop.desktop-look-liquid .mac-app-icon::after { content:none; }
+.windows-desktop.desktop-look-liquid .mac-app-icon > svg {
+  width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 1px 1px #12304c30) drop-shadow(0 3px 3px #10263e30);
+}
+.windows-desktop.desktop-look-liquid .mac-icon-art { filter:drop-shadow(0 1px 1px #17304826); }
+.windows-desktop.desktop-look-liquid .icon-music { --mac-top:#ff6c88; --mac-bottom:#e92150; }
+.windows-desktop.desktop-look-liquid .icon-radio { --mac-top:#ffd484; --mac-bottom:#e89442; }
+.windows-desktop.desktop-look-liquid .icon-weather { --mac-top:#2984e5; --mac-bottom:#64c5fa; }
+.windows-desktop.desktop-look-liquid .icon-photo { --mac-top:#edf1f6; --mac-bottom:#a9b4c5; }
+.windows-desktop.desktop-look-liquid .icon-explorer { --mac-top:#6ae0ff; --mac-bottom:#2188ec; }
+.windows-desktop.desktop-look-liquid :is(.icon-folder,.icon-folder-file) { --mac-top:#8ddfff; --mac-bottom:#3ba7e8; }
+.windows-desktop.desktop-look-liquid :is(.icon-notes,.icon-text-file,.icon-viewer,.icon-calendar,.icon-drawing) { --mac-top:#fffefa; --mac-bottom:#e3e9f1; }
+.windows-desktop.desktop-look-liquid .icon-reader { --mac-top:#ffc760; --mac-bottom:#f17b26; }
+.windows-desktop.desktop-look-liquid .icon-games { --mac-top:#ac9ffb; --mac-bottom:#6150cb; }
+.windows-desktop.desktop-look-liquid .icon-cybercity { --mac-top:#7760bd; --mac-bottom:#202d56; }
+.windows-desktop.desktop-look-liquid .icon-settings { --mac-top:#e5edf3; --mac-bottom:#9ba9bb; }
+.windows-desktop.desktop-look-liquid .icon-calculator { --mac-top:#6e7a8b; --mac-bottom:#313c4b; }
+.windows-desktop.desktop-look-liquid .icon-focus { --mac-top:#ffab7d; --mac-bottom:#ef626e; }
+.windows-desktop.desktop-look-liquid .icon-mines { --mac-top:#c6abf9; --mac-bottom:#8865ce; }
+.windows-desktop.desktop-look-liquid .icon-chess { --mac-top:#6caa9e; --mac-bottom:#34596d; }
+.windows-desktop.desktop-look-liquid .icon-gomoku { --mac-top:#f2d8a7; --mac-bottom:#bf935b; }
+.windows-desktop.desktop-look-liquid .icon-tower { --mac-top:#eab380; --mac-bottom:#a65c4d; }
+.windows-desktop.desktop-look-liquid .icon-youtd2 { --mac-top:#70c5ae; --mac-bottom:#286878; }
+.windows-desktop.desktop-look-liquid .icon-wolfslot { --mac-top:#e88e7c; --mac-bottom:#9e425a; }
+.windows-desktop.desktop-look-liquid .desktop-shortcut:hover > .mac-app-icon { box-shadow:none; }
+.windows-desktop.desktop-look-liquid .desktop-shortcut:hover > .mac-app-icon > svg { filter:drop-shadow(0 2px 2px #12304c30) drop-shadow(0 6px 5px #10263e40); }
+.windows-desktop.desktop-look-liquid .desktop-file-thumbnail { padding:4px 4px 8px; border:1px solid #ffffffc4; border-radius:3px; background:linear-gradient(#fff,#edf2f7); box-shadow:0 1px 2px #24364a24,0 4px 7px #172c4140; transform:rotate(-5deg); }
+.windows-desktop.desktop-look-liquid .desktop-file-thumbnail img { border-radius:1px; }
+/* Launchpad-style launcher replaces the Windows mark only in this theme. */
+.windows-desktop.desktop-look-liquid .start-button > span { position:relative; display:block; width:28px; height:28px; border:1px solid #ffffffa6; border-radius:8px; background:linear-gradient(145deg,#f6f9ff,#b9c9db); box-shadow:0 2px 3px #19395230; }
+.windows-desktop.desktop-look-liquid .start-button i { display:none; }
+.windows-desktop.desktop-look-liquid .start-button i:first-child { display:block; position:absolute; left:5px; top:5px; width:4px; height:4px; border-radius:1.2px; background:#e87889; box-shadow:6px 0 #edbe64,12px 0 #71b9e1,0 6px #7cc9b1,6px 6px #8f95d5,12px 6px #de92c1,0 12px #edaf6d,6px 12px #69b5ce,12px 12px #88b67d; }
+.windows-desktop.desktop-look-liquid .boot-logo { position:relative; display:block; border:1px solid #ffffffa6; border-radius:18px; background:linear-gradient(145deg,#f6f9ff,#b9c9db); box-shadow:0 8px 24px #071b4050; transform:none; }
+.windows-desktop.desktop-look-liquid .boot-logo i { display:none; }
+.windows-desktop.desktop-look-liquid .boot-logo i:first-child { display:block; position:absolute; left:12px; top:12px; width:10px; height:10px; border-radius:3px; background:#e87889; box-shadow:15px 0 #edbe64,30px 0 #71b9e1,0 15px #7cc9b1,15px 15px #8f95d5,30px 15px #de92c1,0 30px #edaf6d,15px 30px #69b5ce,30px 30px #88b67d; }

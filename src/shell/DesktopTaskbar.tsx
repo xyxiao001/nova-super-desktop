@@ -1,5 +1,7 @@
 "use client";
 
+import LiquidGlassSurface from "./liquidGlass/LiquidGlassSurface";
+
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { AppDefinition, WindowAppId } from "../platform/apps/appRegistry";
 import type {
@@ -194,6 +196,7 @@ export default function DesktopTaskbar({
         }}
       >
         <div className="taskbar-center">
+          <LiquidGlassSurface live/>
           <button
             className={`start-button ${startOpen ? "selected" : ""}`}
             onClick={onToggleStart}
@@ -298,6 +301,7 @@ export default function DesktopTaskbar({
           })}
         </div>
         <div className="taskbar-tray">
+          <LiquidGlassSurface live/>
           <span>⌃</span>
           <span>⌁</span>
           <span className={notificationCount ? "notification-mark active" : "notification-mark"}>
@@ -313,6 +317,7 @@ export default function DesktopTaskbar({
         const state = running[0];
         return (
           <div className="taskbar-window-menu" style={{ left: menu.x }}>
+            <LiquidGlassSurface/>
             <strong>{labelFor(menuApp)}</strong>
             <button onClick={() => onOpen(menu.app)}>切换到窗口</button>
             {menuApp.window.instancePolicy === "multiple" && (

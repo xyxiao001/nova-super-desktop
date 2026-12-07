@@ -1,5 +1,7 @@
 "use client";
 
+import LiquidGlassSurface from "../src/shell/liquidGlass/LiquidGlassSurface";
+
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { START_APP_GROUPS, type StartAppGroup } from "../src/platform/apps/appRegistry";
 
@@ -79,6 +81,7 @@ export default function StartMenu({
   );
 
   return <section className={`start-menu ${mode === "search" ? "mobile-search-mode" : ""}`} role="dialog" aria-label={mode === "search" ? "搜索" : "开始菜单"}>
+    <LiquidGlassSurface/>
     <div className="start-search-row">
       <label className="start-search">
         <span aria-hidden="true">⌕</span>
