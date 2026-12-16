@@ -1,21 +1,25 @@
-import type { NovaDesktopLook } from "../../app/novaSettings";
+import type { DesktopSystem } from "../../app/novaSettings";
 
-export const DESKTOP_THEMES: { id: NovaDesktopLook; label: string; detail: string }[] = [
-  { id: "original", label: "原生光影", detail: "保留桌面原有材质与壁纸" },
-  { id: "liquid", label: "液态玻璃", detail: "实时折射 · 流光色散 · 通透桌面" },
-  { id: "retro", label: "复古终端", detail: "琥珀荧光 · 扫描纹理 · 硬边窗口" },
-  { id: "cartoon", label: "糖果星球", detail: "奶油天空 · 云朵 · 弹性卡片" },
-  { id: "paper", label: "纸间手账", detail: "方格纸 · 墨线 · 便签材质" },
-];
+export const DESKTOP_SYSTEMS = [
+  { id: "macos", label: "macOS", detail: "Golden Gate" },
+  { id: "windows", label: "Windows 11", detail: "经典桌面" },
+  { id: "nova", label: "NOVA", detail: "星环空间" },
+] as const;
 
 export default function DesktopThemePicker({ value, onChange }: {
-  value: NovaDesktopLook;
-  onChange: (look: NovaDesktopLook) => void;
+  value: DesktopSystem;
+  onChange: (system: DesktopSystem) => void;
 }) {
-  return <div className="desktop-theme-options" role="group" aria-label="场景主题">
-    {DESKTOP_THEMES.map((theme) => <button key={theme.id} type="button" aria-pressed={value === theme.id} onClick={() => onChange(theme.id)}>
-      <span className={`desktop-theme-preview preview-${theme.id}`} aria-hidden="true"><i/><i/><i/></span>
-      <span className="desktop-theme-caption"><strong>{theme.label}<b aria-hidden="true">{value === theme.id ? "✓" : ""}</b></strong><small>{theme.detail}</small></span>
-    </button>)}
+  return <div className="desktop-systems" role="group" aria-label="桌面系统">
+    {DESKTOP_SYSTEMS.map(({id, label, detail}) => (
+      <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>
+        <span className={`system-preview preview-${id}`} aria-hidden="true">
+          <img src={`/assets/desktop/${id}.jpg`} alt=""/>
+          <i/><i/><i/>
+        </span>
+        <span className="system-caption"><strong>{label}</strong><small>{detail}</small></span>
+        <span className="system-check" aria-hidden="true">{value === id && "✓"}</span>
+      </button>
+    ))}
   </div>;
 }

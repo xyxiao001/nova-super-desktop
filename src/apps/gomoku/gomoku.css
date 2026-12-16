@@ -25,3 +25,10 @@
   .game-rules h3 { font-size:14px; }
   .game-rules p,.game-rules dl { font-size:12px; }
 }
+
+.windows-desktop .gomoku-game,.windows-desktop .oriental-game-layout { background:var(--ui-bg); color:var(--ui-text); }
+.windows-desktop .gomoku-game :is(.board-game-toolbar,.game-rules > div,.board-game-panel) { background:var(--ui-pane); border-color:var(--ui-line); }
+.windows-desktop .gomoku-game :is(.board-game-toolbar span,.board-game-toolbar label,.board-game-panel section span,.board-game-panel p,.game-rules p,.game-rules dl) { color:var(--ui-sub); }
+.windows-desktop .gomoku-game :is(.board-game-toolbar select,.board-game-actions button,.game-rules h3,.game-rules dt,.game-rules header button) { color:var(--ui-text); border-color:var(--ui-line); background:var(--ui-field); border-radius:var(--ui-control); }
+.windows-desktop .gomoku-game :is(.board-game-panel,.game-rules > div) { border-radius:var(--ui-radius); box-shadow:var(--ui-shadow); }
+.windows-desktop .gomoku-game .board-game-actions button:hover { background:var(--ui-soft); color:var(--ui-accent); }

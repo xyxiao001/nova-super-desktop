@@ -171,7 +171,6 @@ describe("persistent music library", () => {
     await saveLyrics([{ id: "lrc", name: "a.lrc", text: "[00:01]新歌词" }]);
     await savePreferences({
       ...initialPreferences,
-      theme: "dark",
       spectrumVisible: true,
       playlists: [{ id: "p", name: "歌单", tracks: ["song"] }],
     });

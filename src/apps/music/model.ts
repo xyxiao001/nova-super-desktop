@@ -28,14 +28,12 @@ export type PlaybackBookmark = {
 export type Preferences = {
   volume: number;
   mode: "order" | "repeat" | "one" | "shuffle";
-  theme: "light" | "dark" | "rose" | "midnight";
   spectrumVisible?: boolean;
   playlists: Playlist[];
 };
 export const initialPreferences: Preferences = {
   volume: 0.7,
   mode: "order",
-  theme: "light",
   spectrumVisible: false,
   playlists: [],
 };

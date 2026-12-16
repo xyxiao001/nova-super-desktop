@@ -1,154 +1,196 @@
-.desktop-theme-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.desktop-theme-options > button { overflow:hidden; padding:0; border:2px solid transparent; border-radius:16px; background:#142533; color:#edf5fa; text-align:left; cursor:pointer; }
-.desktop-theme-options > button[aria-pressed="true"] { border-color:#73d8d0; box-shadow:0 0 0 2px #73d8d026; }
-.desktop-theme-options > button:focus-visible { outline:2px solid #73d8d0; outline-offset:3px; }
-.desktop-theme-caption { display:block; padding:13px; }
-.desktop-theme-caption strong { display:flex; justify-content:space-between; font-size:12px; }
-.desktop-theme-caption b { color:#73d8d0; }
-.desktop-theme-caption small { display:block; margin-top:6px; color:#a9bac8; font-size:10px; line-height:1.5; }
-.desktop-theme-preview { position:relative; display:block; height:112px; overflow:hidden; }
-.desktop-theme-preview i { position:absolute; display:block; }
-.desktop-theme-preview i:nth-child(1) { left:16%; top:20%; width:53%; height:58%; border:1px solid #c9ecff80; border-radius:7px; background:#cceaff28; box-shadow:8px 8px 18px #0003; }
-.desktop-theme-preview i:nth-child(2) { left:16%; top:20%; width:53%; height:12px; border-bottom:1px solid #c9ecff80; }
-.desktop-theme-preview i:nth-child(3) { left:25%; right:25%; bottom:8px; height:9px; border:1px solid #c9ecff80; border-radius:5px; background:#d9eeff55; }
-.preview-original { background:radial-gradient(ellipse at 85% 25%,#466d9a,transparent 50%),linear-gradient(135deg,#11233d,#123940); }
-.preview-retro { background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),#261d13; }
-.preview-retro i:nth-child(1) { border:2px solid #edb85c; border-radius:0; background:#362719; box-shadow:5px 5px 0 #a9783438; }
-.preview-retro i:nth-child(2) { background:#edb85c; border:0; }
-.preview-retro i:nth-child(3) { border-color:#edb85c; border-radius:0; background:#60401d; }
-.preview-cartoon { background:radial-gradient(ellipse at 85% 110%,#b4cec1 0 37%,transparent 38%),#f5dca0; }
-.preview-cartoon i:nth-child(1) { border:2px solid #453735; border-radius:12px; background:#fff4db; box-shadow:5px 5px 0 #453735; transform:rotate(-5deg); }
-.preview-cartoon i:nth-child(2) { background:#ee9eac; border:2px solid #453735; border-radius:12px 12px 0 0; transform:rotate(-5deg); }
-.preview-cartoon i:nth-child(3) { border:2px solid #453735; background:#d5c4e8; }
-.preview-paper { background:linear-gradient(#758baa20 1px,transparent 1px),linear-gradient(90deg,#758baa20 1px,transparent 1px),#eae4d5; background-size:14px 14px; }
-.preview-paper i:nth-child(1) { border:1px solid #847c6e; border-radius:2px; background:#fffbed; box-shadow:4px 5px 0 #75684a20; transform:rotate(3deg); }
-.preview-paper i:nth-child(2) { height:13px; background:#d8bba680; border:0; transform:rotate(3deg); }
-.preview-paper i:nth-child(3) { border-color:#847c6e; border-radius:2px; background:#fffbed; }
-
-.windows-desktop.desktop-look-retro { --scene-bg:#161711; --scene-panel:#24251e; --scene-panel-hover:#35372a; --scene-text:#f2c36c; --scene-muted:#c49f60; --scene-line:#c99a49; --scene-accent:#f2c36c; --scene-selected:#49412a; --scene-shadow:5px 5px 0 #0008; --scene-radius:2px; --motion-lift:steps(5,end); --motion-settle:steps(3,end); font-family:"Courier New","PingFang SC",monospace; }
-.windows-desktop.desktop-look-cartoon { --scene-bg:#f7dfa5; --scene-panel:#fff5dc; --scene-panel-hover:#fffaf0; --scene-text:#493c3e; --scene-muted:#80696c; --scene-line:#594449; --scene-accent:#8357a0; --scene-selected:#e8d3ef; --scene-shadow:5px 6px 0 #594449; --scene-radius:24px; --motion-lift:cubic-bezier(.2,1.4,.4,1); --motion-settle:cubic-bezier(.2,1.2,.4,1); }
-.windows-desktop.desktop-look-paper { --scene-bg:#eae5d8; --scene-panel:#fffcf2; --scene-panel-hover:#fffef8; --scene-text:#514d42; --scene-muted:#857e6b; --scene-line:#b5ad99; --scene-accent:#986f54; --scene-selected:#eee0c6; --scene-shadow:2px 5px 10px #51452322; --scene-radius:4px; --motion-enter:300ms; --motion-lift:cubic-bezier(.2,.7,.4,1); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-wallpaper { background:var(--scene-bg); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-wallpaper::before,
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-wallpaper::after,
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-wallpaper > i,
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-space { display:none; }
-.desktop-theme-scene { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-.desktop-theme-scene i { position:absolute; display:block; }
-.desktop-look-retro .desktop-theme-scene { background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse at 70% 45%,#ad854817,transparent 65%); }
-.desktop-look-retro .desktop-theme-scene i:nth-child(1) { width:50vw; height:50vw; right:-10vw; top:8%; border:1px solid #d9a74b25; border-radius:50%; box-shadow:0 0 0 24px #d9a74b08,0 0 0 48px #d9a74b05; }
-.desktop-look-retro .desktop-theme-scene i:nth-child(2) { inset:55% -30% -45%; background-image:linear-gradient(#d9a74b16 1px,transparent 1px),linear-gradient(90deg,#d9a74b16 1px,transparent 1px); background-size:60px 60px; transform:perspective(450px) rotateX(55deg); }
-.desktop-look-cartoon .desktop-theme-scene i:nth-child(1) { width:190px; height:68px; top:13%; right:9%; background:#fff7e7; border:3px solid #594449; border-radius:80px; box-shadow:-65px 75px 0 -15px #fff7e7; }
-.desktop-look-cartoon .desktop-theme-scene i:nth-child(2) { width:75vw; height:40vh; bottom:-20vh; right:-10vw; border:3px solid #594449; border-radius:50%; background:#b9d2c0; transform:rotate(-12deg); }
-.desktop-look-cartoon .desktop-theme-scene i:nth-child(3) { width:68vw; height:37vh; bottom:-23vh; left:-16vw; border:3px solid #594449; border-radius:50%; background:#d5c3df; transform:rotate(9deg); }
-.desktop-look-paper .desktop-theme-scene { background-image:linear-gradient(#8393a41c 1px,transparent 1px),linear-gradient(90deg,#8393a41c 1px,transparent 1px); background-size:26px 26px; }
-.desktop-look-paper .desktop-theme-scene i:nth-child(1) { width:260px; height:320px; top:12%; right:5%; border:1px solid #bcb29a; background:#f7f0d8; box-shadow:3px 5px 12px #66563018; transform:rotate(12deg); }
-.desktop-look-paper .desktop-theme-scene i:nth-child(2) { width:100px; height:32px; top:11%; right:12%; background:#bba78855; transform:rotate(8deg); }
-
-/* Scene materials cover shell surfaces; application contents keep their own theme. */
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-workspace-toolbar,.future-app-card,.future-window-card,.future-resume-work,.future-overview-toggle,.taskbar-center,.start-menu,.system-panel,.desktop-menu,.taskbar-preview) { background:var(--scene-panel); border:1px solid var(--scene-line); border-radius:var(--scene-radius); color:var(--scene-text); box-shadow:var(--scene-shadow); backdrop-filter:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-workspace.is-overview { background:var(--scene-bg); backdrop-filter:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-workspace,.future-workspace-toolbar button,.future-window-resume,.future-window-resume strong,.future-app-card strong,.future-resume-work strong,.future-empty-windows,.start-apps button,.start-section-header,.start-all-app,.desktop-menu button) { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-workspace-brand,.future-workspace-toolbar nav button span,.future-app-card > b,.future-app-card small,.future-window-resume small,.future-window-status,.future-app-group h2,.future-window-heading h2,.future-window-heading > span,.future-resume-work small) { color:var(--scene-muted); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-pair-prompt,.future-pair-button,.future-window-card footer button,.future-empty-windows button) { background:var(--scene-selected); border-color:var(--scene-line); color:var(--scene-text); box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-pair-prompt strong,.future-pair-prompt > button,.future-window-card footer button:first-child) { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.future-app-card:hover,.future-window-card:hover,.future-workspace-toolbar button:hover,.future-resume-work:hover,.future-overview-toggle:hover,.desktop-menu button:hover,.start-apps button:hover) { background:var(--scene-panel-hover); color:var(--scene-text); border-color:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-window-card.is-pair-source { background:var(--scene-selected); border-color:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-window { border:2px solid var(--scene-line); border-radius:var(--scene-radius); box-shadow:var(--scene-shadow); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-window.focused { border-color:var(--scene-accent); box-shadow:var(--scene-shadow); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-window .window-chrome { background:var(--scene-panel); border-bottom:1px solid var(--scene-line); color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.window-identity strong,.window-identity small,.windows-controls button) { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-controls button:hover { background:var(--scene-selected); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-controls .window-close:hover { background:#bf534c; color:white; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-taskbar { background:var(--scene-panel); border-color:var(--scene-line); box-shadow:var(--scene-shadow); backdrop-filter:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper).desktop-style-future .windows-taskbar { background:transparent; box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .taskbar-tray { color:var(--scene-text); background:var(--scene-panel); border-color:var(--scene-line); border-radius:var(--scene-radius); backdrop-filter:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-taskbar button { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .windows-taskbar button:is(:hover,.selected) { background:var(--scene-selected); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .start-button i { background:var(--scene-accent); box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .task-app.active::after { background:var(--scene-accent); box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.desktop-item > strong,.desktop-shortcut > strong) { color:var(--scene-text); text-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .start-search { background:var(--scene-panel); border-color:var(--scene-line); color:var(--scene-muted); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .start-search input { color:var(--scene-text); }
-.windows-desktop.desktop-look-retro .shortcut-icon { border:1px solid var(--scene-line); border-radius:0; box-shadow:3px 3px 0 #0008; transform:none; }
-.windows-desktop.desktop-look-retro .future-app-card::before,.windows-desktop.desktop-look-paper .future-app-card::before { display:none; }
-.windows-desktop.desktop-look-cartoon :is(.future-app-card,.future-window-card,.future-workspace-toolbar) { border-width:2px; }
-.windows-desktop.desktop-look-cartoon .shortcut-icon { border:2px solid var(--scene-line); border-radius:16px; box-shadow:3px 3px 0 var(--scene-line); transform:rotate(-4deg); }
-.windows-desktop.desktop-look-cartoon .desktop-window .window-chrome { background:#ecd1dc; }
-.windows-desktop.desktop-look-cartoon .future-app-card:active { translate:3px 4px; box-shadow:1px 2px 0 var(--scene-line); }
-.windows-desktop.desktop-look-paper .shortcut-icon { border:1px solid var(--scene-line); border-radius:4px; box-shadow:2px 3px 0 #897b572e; transform:rotate(-3deg); }
-.windows-desktop.desktop-look-paper .future-app-card:hover { transform:rotate(-1deg); }
-.windows-desktop.desktop-look-retro .future-app-card:hover { transform:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-window.maximized { border-radius:0; }
-@media (max-width:680px),(max-width:932px) and (pointer:coarse) {
-  .desktop-theme-options { gap:10px; }
-  .desktop-theme-preview { height:90px; }
-  .desktop-theme-caption { padding:10px; }
-  .windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-window { border-radius:0; }
+/* Each desktop owns a single palette. App sheets consume it when their windows load. */
+.windows-desktop {
+  --ui-text:#202125;
+  --ui-sub:#616774;
+  --ui-line:#141a291a;
+  --ui-pane:#fff;
+  --ui-field:#ffffffc4;
+  --ui-on:white;
+  --ui-shadow:0 1px 3px #141e3012,0 5px 15px #141e3008;
+  --ui-soft:color-mix(in srgb,var(--ui-accent) 13%,var(--ui-pane));
+  --ui-glass:color-mix(in srgb,var(--ui-bg) 86%,transparent);
+  --ui-hover:color-mix(in srgb,var(--ui-text) 7%,transparent);
+  --stage-accent:#a3caff;
+  --stage-bg:#182034;
+  --stage-line:color-mix(in srgb,var(--stage-accent) 23%,transparent);
+  --stage-soft:color-mix(in srgb,var(--stage-accent) 14%,transparent);
+  color-scheme:light;
 }
-@media (prefers-reduced-motion:reduce) {
-  .windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) { --motion-quick:0ms; --motion-surface:0ms; --motion-enter:0ms; }
+.windows-desktop.theme-dark {
+  color-scheme:dark;
+  --ui-text:#f4f5fa;
+  --ui-sub:#adb5c8;
+  --ui-pane:#282e3b;
+  --ui-field:#ffffff0e;
+  --ui-line:#eff5ff21;
+  --ui-on:#08162e;
+  --ui-shadow:0 2px 8px #05081630;
+}
+.os-windows {
+  --ui-bg:#f3f5f9;
+  --ui-rail:#e9eff6;
+  --ui-accent:#0067c0;
+  --ui-radius:8px;
+  --ui-control:5px;
+  --stage-accent:#72c7ff;
+  --stage-bg:#20242a;
+  font-family:"Segoe UI Variable","Segoe UI","Microsoft Yahei","PingFang SC",sans-serif;
+}
+.os-windows.theme-dark { --ui-bg:#202126; --ui-pane:#2d2d30; --ui-rail:#242529; --ui-accent:#63caff; }
+.os-macos {
+  --ui-bg:#f7f7fa;
+  --ui-rail:#e9e9f1ad;
+  --ui-accent:#006de6;
+  --ui-radius:16px;
+  --ui-control:10px;
+  --stage-accent:#98bfff;
+  --stage-bg:#1e1d24;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC",sans-serif;
+}
+.os-macos.theme-dark { --ui-bg:#222226; --ui-pane:#303035; --ui-rail:#37363fba; --ui-accent:#69adff; }
+.os-nova {
+  --ui-bg:#f0f2fb;
+  --ui-rail:#e4e8f7;
+  --ui-text:#21253a;
+  --ui-sub:#606b87;
+  --ui-accent:#534cba;
+  --ui-shadow:0 4px 12px #2b28500d,inset 0 1px 0 #fff7;
+  --ui-radius:20px;
+  --ui-control:12px;
+  --stage-accent:#c3b7ff;
+  --stage-bg:#111424;
+  font-family:"Avenir Next","Segoe UI","PingFang SC",sans-serif;
+}
+.os-nova.theme-dark { --ui-bg:#111424; --ui-rail:#181d31; --ui-pane:#20263d; --ui-accent:#bdadff; }
+.windows-desktop .windows-wallpaper { position:absolute; inset:0; background:center/cover no-repeat; }
+.os-macos .windows-wallpaper { background-image:url("/assets/desktop/macos.jpg"); }
+.os-windows .windows-wallpaper { background-image:url("/assets/desktop/windows.jpg"); }
+.os-nova .windows-wallpaper { background-image:url("/assets/desktop/nova.jpg"); background-position:60% center; }
+.theme-dark .windows-wallpaper { filter:brightness(.78) saturate(.93); }
+.os-windows.theme-dark .windows-wallpaper { filter:brightness(.55) saturate(1.25); }
+.os-nova .boot-screen,.os-macos .boot-screen { background:#090c18aa; backdrop-filter:blur(36px); }
+.os-nova .boot-logo { border:3px solid #e5dfff; border-radius:50%; transform:rotate(-32deg); position:relative; }
+.os-nova .boot-logo::before { content:""; position:absolute; inset:17px -25px; border:3px solid #fff; border-radius:50%; }
+.os-nova .boot-logo i { display:none; }
+@media(max-height:720px) and (min-width:681px) and (pointer:fine) {
+  .windows-desktop:is(.os-windows,.os-macos) .desktop-files { overflow:auto; scrollbar-width:thin; }
 }
 
-/* Theme detail and tactile feedback. */
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-workspace-toolbar nav::before { background:var(--scene-selected); border-color:var(--scene-line); border-radius:var(--scene-radius); box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .focus-shortcut { background:var(--scene-selected); color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.settings-app,.settings-app > header,.settings-scroll) { background:var(--scene-panel); color:var(--scene-text); border-color:var(--scene-line); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .settings-nav { background:var(--scene-bg); border-color:var(--scene-line); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.settings-nav button,.settings-section-heading strong,.settings-app > header strong) { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.settings-section-heading span,.settings-nav button small,.settings-app > header span) { color:var(--scene-muted); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.settings-nav button.active,.settings-nav button:hover,.settings-nav button > i,.settings-app > header > b) { background:var(--scene-selected); border-color:var(--scene-line); color:var(--scene-text); box-shadow:none; }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .settings-nav button.active::before { background:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .settings-section { border-color:var(--scene-line); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.desktop-style-switch button,.desktop-theme-options > button) { background:var(--scene-bg); border-color:var(--scene-line); border-radius:var(--scene-radius); color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.desktop-style-switch button > span,.desktop-style-switch button strong,.desktop-theme-caption strong,.desktop-theme-caption b) { color:var(--scene-text); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.desktop-style-switch button small,.desktop-theme-caption small) { color:var(--scene-muted); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) :is(.desktop-style-switch button,.desktop-theme-options > button)[aria-pressed="true"] { background:var(--scene-selected); border-color:var(--scene-accent); box-shadow:inset 0 0 0 1px var(--scene-accent); }
-.desktop-theme-options > button { transition:translate 180ms ease,box-shadow 180ms ease,border-color 180ms ease; }
-.desktop-theme-options > button:hover { translate:0 -3px; box-shadow:0 8px 20px #0002; }
-.desktop-theme-options > button:active { translate:0 1px; }
-.desktop-theme-preview i { transition:transform 350ms cubic-bezier(.2,.8,.2,1); }
-.desktop-theme-options > button:hover .preview-original i:first-child { transform:translateY(-4px); }
-.desktop-theme-options > button:hover .preview-retro i:first-child { transform:translate(3px,-3px); transition-timing-function:steps(3,end); }
-.desktop-theme-options > button:hover .preview-cartoon i:first-child { transform:rotate(4deg) translateY(-3px); }
-.desktop-theme-options > button:hover .preview-paper i:first-child { transform:rotate(-3deg) translateY(-3px); }
-.windows-desktop.desktop-look-retro .future-app-card { font-family:"Courier New","PingFang SC",monospace; }
-.windows-desktop.desktop-look-retro .shortcut-icon { filter:sepia(.55) saturate(.75); }
-.windows-desktop.desktop-look-retro .future-app-card:hover { translate:2px -2px; box-shadow:3px 5px 0 #0009,inset 3px 0 var(--scene-accent); }
-.windows-desktop.desktop-look-retro .future-app-card:active { translate:2px 2px; box-shadow:1px 1px 0 #0008; }
-.windows-desktop.desktop-look-retro .future-app-card::before { display:block; inset:0; border-radius:0; opacity:0; background:linear-gradient(transparent 44%,#eab35a15 49%,#f2c36c38 50%,transparent 56%); }
-.windows-desktop.desktop-look-retro .future-app-card:hover::before { animation:retroCardSweep 560ms steps(9,end); }
-.windows-desktop.desktop-look-retro .desktop-theme-scene i:nth-child(1) { transition:box-shadow 250ms steps(4,end),translate 400ms steps(5,end); translate:var(--space-x,0px) var(--space-y,0px); }
-.windows-desktop.desktop-look-retro:has(.future-app-card:hover,.desktop-shortcut:hover) .desktop-theme-scene i:nth-child(1) { box-shadow:0 0 0 24px #d9a74b14,0 0 0 48px #d9a74b09,0 0 80px #d9a74b12; }
-.windows-desktop.desktop-look-cartoon { --scene-shadow:4px 4px 0 #594449; }
-.windows-desktop.desktop-look-cartoon .future-app-card:nth-child(3n+2) { background:#f5e2ed; }
-.windows-desktop.desktop-look-cartoon .future-app-card:nth-child(3n+3) { background:#e1eedf; }
-.windows-desktop.desktop-look-cartoon .future-app-card:hover { transform:rotate(-1.2deg); translate:0 -5px; box-shadow:5px 8px 0 var(--scene-line); }
-.windows-desktop.desktop-look-cartoon .future-app-card:active { transform:rotate(0); translate:3px 3px; scale:.98; box-shadow:1px 1px 0 var(--scene-line); }
-.windows-desktop.desktop-look-cartoon :is(.future-app-card:hover,.desktop-shortcut:hover) > .shortcut-icon { animation:candyWiggle 430ms ease-out; }
-.windows-desktop.desktop-look-cartoon .desktop-theme-scene i:nth-child(1) { top:auto; bottom:14%; transition:translate 650ms cubic-bezier(.2,1.25,.4,1); translate:calc(var(--space-x,0px) * -1) var(--space-y,0px); }
-.windows-desktop.desktop-look-cartoon .desktop-theme-scene i:nth-child(1)::before { content:""; position:absolute; width:7px; height:9px; left:69px; top:28px; border-radius:50%; background:#594449; box-shadow:29px 0 #594449; }
-.windows-desktop.desktop-look-cartoon .desktop-theme-scene i:nth-child(1)::after { content:""; position:absolute; width:17px; height:8px; left:79px; top:42px; border:2px solid #594449; border-top:0; border-radius:0 0 15px 15px; }
-.windows-desktop.desktop-look-paper .future-app-card { border-bottom-width:2px; }
-.windows-desktop.desktop-look-paper .future-app-card::after { content:""; position:absolute; right:0; top:0; width:18px; height:18px; background:linear-gradient(45deg,#dacfb8 48%,#f6f0e1 50%); clip-path:polygon(0 0,100% 0,100% 100%); transform-origin:top right; transition:transform 300ms ease; pointer-events:none; }
-.windows-desktop.desktop-look-paper .future-app-card:hover::after { transform:rotate(-12deg) scale(1.25); }
-.windows-desktop.desktop-look-paper .future-app-card:hover { translate:0 -3px; box-shadow:3px 8px 12px #51452325; }
-.windows-desktop.desktop-look-paper .future-app-card:active { transform:rotate(0); translate:0 1px; scale:1; box-shadow:1px 2px 4px #51452320; }
-.windows-desktop.desktop-look-paper .desktop-theme-scene i:nth-child(1) { transition:rotate 650ms ease,translate 650ms ease; translate:calc(var(--space-x,0px) * .4) calc(var(--space-y,0px) * .4); }
-.windows-desktop.desktop-look-paper:has(.future-app-card:hover,.desktop-shortcut:hover) .desktop-theme-scene i:nth-child(1) { rotate:-2deg; }
-.windows-desktop.desktop-look-original .future-app-card:focus-visible { box-shadow:0 0 0 2px #bdeeff,0 0 30px #7bcfff28; }
-@keyframes retroCardSweep { from { opacity:0; transform:translateY(-30%); } 25% { opacity:1; } to { opacity:0; transform:translateY(30%); } }
-@keyframes candyWiggle { 0%,100% { transform:rotate(-4deg); } 30% { transform:rotate(8deg) translateY(-3px); } 65% { transform:rotate(-7deg); } }
-@media (prefers-reduced-motion:reduce) {
-  .desktop-theme-options > button,.desktop-theme-preview i,
-  .windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-theme-scene i,
-  .windows-desktop.desktop-look-paper .future-app-card::after { transition:none; }
-  .windows-desktop.desktop-look-retro .future-app-card:hover::before,
-  .windows-desktop.desktop-look-cartoon :is(.future-app-card:hover,.desktop-shortcut:hover) > .shortcut-icon { animation:none; }
-  .windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .desktop-theme-scene i { translate:0 0; rotate:0deg; }
+/* Title bar, panels, and menus share the same foreground treatment as app controls. */
+.super-desktop.windows-desktop .desktop-window {
+  border:1px solid color-mix(in srgb,var(--ui-pane) 48%,transparent);
+  background:var(--ui-glass); box-shadow:0 12px 44px #08112326,0 1px 6px #0c102322;
 }
+.super-desktop.windows-desktop .desktop-window.focused {
+  border-color:color-mix(in srgb,var(--ui-pane) 76%,transparent);
+  box-shadow:0 26px 80px #04081850,0 3px 14px #08122433;
+}
+.super-desktop.windows-desktop .desktop-window .window-chrome {
+  position:relative; color:var(--ui-text); background:var(--ui-glass); border-color:var(--ui-line);
+}
+.super-desktop.windows-desktop .window-identity strong { color:inherit; font-size:13px; }
+.super-desktop.windows-desktop .desktop-window:not(.focused) .window-identity { color:var(--ui-sub); }
+.super-desktop.windows-desktop .windows-controls :is(.window-minimize,.window-maximize,.window-close) { color:inherit; }
+.super-desktop .desktop-window .windows-controls .window-close:hover { color:white; }
+.windows-desktop .window-content { accent-color:var(--ui-accent); scrollbar-color:color-mix(in srgb,var(--ui-sub) 42%,transparent) transparent; scrollbar-width:thin; }
+.super-desktop.windows-desktop :is(.system-panel,.window-layout-menu,.start-menu,.taskbar-window-menu,.desktop-menu,.desktop-toast,.rename-dialog,.file-operation-dialog,.taskbar-preview,.window-switcher,.app-share-panel,.app-loading,.app-load-error) {
+  color:var(--ui-text); background:var(--ui-glass); border-color:var(--ui-line);
+  border-radius:var(--ui-radius); backdrop-filter:blur(32px) saturate(155%);
+  box-shadow:0 14px 45px #070e2630,inset 0 1px #ffffff36;
+}
+.super-desktop.windows-desktop :is(.start-apps button,.start-all-app,.start-search input,.desktop-menu button,.taskbar-window-menu button,.window-layout-icon,.app-share-panel header button,.taskbar-preview header) { color:var(--ui-text); }
+.super-desktop.windows-desktop :is(.start-menu footer,.start-search,.start-section-header button,.app-share-panel input,.app-share-panel footer button,.window-layout-menu::before) {
+  background:var(--ui-pane); color:var(--ui-text); border-color:var(--ui-line);
+}
+.super-desktop.windows-desktop :is(.start-search,.start-apps button,.desktop-menu button,.start-section-header button,.taskbar-window-menu button,.window-layout-menu button,.start-all-app,.app-share-panel input,.app-share-panel footer button) { border-radius:var(--ui-control); }
+.super-desktop.windows-desktop :is(.app-share-panel p,.start-all-app small,.start-section-header > span) { color:var(--ui-sub); }
+.super-desktop.windows-desktop :is(.desktop-menu,.taskbar-window-menu) button.danger { color:#dc4f56; }
+.super-desktop.windows-desktop :is(.start-apps,.desktop-menu,.taskbar-window-menu,.window-layout-menu) button:hover,
+.super-desktop.windows-desktop :is(.start-all-app:hover,.start-results button.active,.window-layout-menu button[aria-current=true]) { color:var(--ui-accent); background:var(--ui-soft); }
+.super-desktop .start-menu { overflow:hidden; }
+.super-desktop .calendar-grid span.today { background:var(--ui-accent); color:var(--ui-on); }
+.super-desktop .panel-trigger { position:relative; }
+.panel-trigger.has-notices::after { content:""; position:absolute; right:5px; top:5px; width:6px; height:6px; background:#ff635e; border-radius:50%; }
 
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-pair-diagram { border-color:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-pair-diagram i { background:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-pair-diagram i + i { background:transparent; border-color:var(--scene-accent); }
-.windows-desktop:is(.desktop-look-retro,.desktop-look-cartoon,.desktop-look-paper) .future-workspace-toolbar nav button[aria-pressed="true"]:hover { background:transparent; }
+.desktop-menubar { position:absolute; z-index:10; display:flex; align-items:center; color:white; text-shadow:0 1px 5px #08051877; font-weight:500; font-size:13px; }
+.desktop-menubar button { display:grid; place-items:center; padding:0 9px; height:100%; background:none; border:0; color:inherit; text-shadow:inherit; cursor:pointer; border-radius:7px; }
+.desktop-menubar button:hover { background:#fff2; }
+.desktop-menubar strong { padding:0 9px; max-width:28vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.os-macos .desktop-menubar { inset:0 0 auto; height:30px; padding:0 12px; background:linear-gradient(#07132b33,transparent); }
+.os-macos .menu-search { margin-left:auto; }
+.os-macos .desktop-menubar svg { width:17px; }
+.os-macos .desktop-files { top:42px; bottom:82px; }
+.os-macos .desktop-shortcut { border-radius:14px; }
+.os-macos .desktop-shortcut strong { font-weight:550; }
+.os-nova .desktop-menubar { top:22px; right:2.2vw; height:36px; gap:3px; }
+.os-nova:has(.future-workspace.is-overview) .desktop-menubar { display:none; }
+.super-desktop:is(.os-nova,.os-macos) .system-panel { top:64px; bottom:auto; right:22px; }
+
+@media (min-width:681px) and (pointer:fine), (min-width:933px) {
+  .super-desktop .desktop-window:not(.maximized) { border-radius:var(--ui-radius); }
+  .os-nova .desktop-window.focused:not(.maximized) { border-color:#adaaf3aa; box-shadow:0 30px 96px #03071c70,0 0 0 1px #aca6f74d; }
+  .os-nova .window-chrome { padding:0 10px 0 15px; }
+  .os-nova .desktop-widget-surface { top:80px; bottom:86px; }
+  .os-macos .desktop-widget-surface { top:42px; bottom:86px; }
+  .os-nova .windows-controls { align-items:center; gap:4px!important; }
+  .os-nova .windows-controls > button,.os-nova .snap-control > button { width:30px; height:30px; border-radius:50%; background:var(--ui-hover); }
+  .os-nova .windows-controls .snap-control { height:30px; }
+  .os-nova .windows-controls :is(.window-minimize,.window-maximize):hover { background:var(--ui-soft); }
+  .os-macos .desktop-window:not(.maximized) { border-radius:21px; }
+  .os-macos .windows-controls { align-items:center; gap:6px!important; margin-right:14px; }
+  .os-macos .windows-controls .snap-control { height:16px; }
+  .os-macos .windows-controls :is(.window-minimize,.window-maximize,.window-close) { width:16px; height:16px; display:grid; place-content:center; border-radius:50%; box-shadow:inset 0 0 0 1px #0001; font-size:0; }
+  .os-macos .windows-controls .window-minimize { background:#febd2e; }
+  .os-macos .windows-controls .window-maximize { background:#29c840; }
+  .os-macos .windows-controls .window-close { background:#ff5f57; }
+  .os-macos .windows-controls:hover :is(.window-minimize,.window-maximize,.window-close) { font-size:10px; }
+  .os-macos .window-identity { margin-left:6px; }
+  .os-macos .window-identity strong { font-weight:650; }
+
+  .super-desktop:is(.os-nova,.os-macos) .windows-taskbar {
+    height:76px; padding-bottom:12px; background:none; border:0; box-shadow:none; backdrop-filter:none; pointer-events:none;
+  }
+  .super-desktop:is(.os-nova,.os-macos) .taskbar-center {
+    --dock-size:clamp(34px,4.2vw,48px);
+    position:relative; pointer-events:auto; gap:7px; padding:8px 11px;
+    border:1px solid #ffffff40; border-radius:24px;
+    background:#eef3ff4f; box-shadow:0 12px 36px #0d102b42,inset 0 1px 1px #ffffff9c;
+    backdrop-filter:blur(24px) saturate(170%);
+  }
+  .super-desktop.os-nova .taskbar-center { --dock-size:clamp(34px,3.4vw,44px); background:#191c32a8; border-color:#d7e1ff35; gap:10px; padding:9px 14px; box-shadow:0 10px 34px #03041666,inset 0 1px 0 #ffffff30; }
+  .super-desktop:is(.os-nova,.os-macos) .taskbar-center :is(.task-app,.start-button,.taskbar-entry,.dock-overview) {
+    width:var(--dock-size); height:var(--dock-size); border-radius:14px; color:#eef1ff;
+  }
+  .super-desktop:is(.os-nova,.os-macos) .taskbar-center .task-app { display:grid; place-items:center; background:none; }
+  .super-desktop:is(.os-nova,.os-macos) .task-app > .nova-app-icon { --app-icon-size:var(--dock-size); }
+  .super-desktop:is(.os-nova,.os-macos) .task-app.active::after { left:calc(50% - 2px); right:auto; bottom:-6px; width:4px; height:4px; border-radius:50%; background:#fff; }
+  .super-desktop:is(.os-nova,.os-macos) .task-app.selected::after { background:white; width:12px; left:calc(50% - 6px); }
+  .super-desktop:is(.os-nova,.os-macos) .task-app:hover > .nova-app-icon { transform:translateY(-5px) scale(1.08); }
+  .super-desktop:is(.os-nova,.os-macos) .taskbar-preview { bottom:calc(var(--dock-size) + 16px); }
+  .super-desktop:is(.os-nova,.os-macos) :is(.start-menu,.taskbar-window-menu) { bottom:88px; max-height:calc(100dvh - 110px); }
+  .super-desktop.os-nova .windows-taskbar :is(.start-button,.dock-overview):hover { background:#fff2; }
+  .os-nova .start-button > span { gap:4px; }
+  .os-nova .start-button i { background:#eef0ff; border-radius:3px; }
+  .os-nova .dock-overview svg { margin:auto; width:25px; height:25px; }
+  .os-nova .dock-overview { margin-right:10px; }
+  .os-nova .dock-overview::after { content:""; position:absolute; right:-10px; top:15%; height:70%; border-right:1px solid #fff3; }
+
+  :is(.os-macos,.os-windows) .desktop-shortcut > strong { width:86px; flex:none; font-size:12px; }
+  .os-windows .taskbar-tray { gap:0; }
+  .os-windows .taskbar-tray button { display:grid; place-items:center; width:32px; color:var(--ui-text); }
+  .os-windows .taskbar-tray .taskbar-clock { display:block; }
+  .super-desktop.os-windows .taskbar-search { width:140px; height:32px; padding:0 12px; display:flex; align-items:center; gap:8px; color:var(--ui-sub); border:1px solid var(--ui-line); background:var(--ui-field); border-radius:20px; font-size:13px; }
+  .os-windows .start-button i { background:linear-gradient(140deg,#19b0ff,#0065cb); }
+  .super-desktop.os-windows .start-search { border-radius:24px; }
+  .os-windows .windows-taskbar .task-app.selected { background:var(--ui-field); box-shadow:var(--ui-shadow); }
+}
+@media(max-width:980px) {
+  .super-desktop.os-windows .taskbar-search { width:40px; font-size:0; }
+  .os-windows .taskbar-tray button:not(.taskbar-clock) { display:none; }
+}
+@media(max-width:680px),(max-width:932px) and (pointer:coarse) {
+  .desktop-menubar { display:none; }
+  .super-desktop.windows-desktop .desktop-window { border:0; border-radius:0; }
+  .os-macos .desktop-files { top:calc(12px + env(safe-area-inset-top)); bottom:0; }
+  .super-desktop .start-menu { border-radius:16px; }
+}

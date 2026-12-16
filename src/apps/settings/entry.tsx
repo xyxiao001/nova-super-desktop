@@ -12,7 +12,7 @@ import {
   summarizeNovaBackup,
   type NovaBackup,
 } from "../../../app/novaBackup";
-import type { NovaSettings, NovaTheme, NovaWallpaper } from "../../../app/novaSettings";
+import type { NovaSettings, NovaTheme } from "../../../app/novaSettings";
 import { playNovaSound } from "../../../app/novaSettings";
 import { clearPetData } from "../../../app/petStorage";
 import {
@@ -30,8 +30,8 @@ import {
 import { useAppLaunchIntent } from "../../platform/launch/LaunchRuntime";
 import { useSettingsRuntime } from "../../platform/settings/SettingsRuntime";
 import AiConnectionSettings from "./AiConnectionSettings";
+import SystemGlyph from "../../shell/SystemGlyph";
 import DesktopThemePicker from "../../shell/DesktopThemePicker";
-import DesktopStyleSwitch from "../../shell/DesktopStyleSwitch";
 import PetSettings from "./PetSettings";
 
 const THEMES:{id:NovaTheme;label:string;sample:string}[]=[
@@ -39,23 +39,12 @@ const THEMES:{id:NovaTheme;label:string;sample:string}[]=[
   {id:"light",label:"明亮",sample:"○"},
   {id:"dark",label:"深色",sample:"●"},
 ];
-const WALLPAPERS:{id:NovaWallpaper;label:string;detail:string}[]=[
-  {id:"nova",label:"NOVA 流光",detail:"清透蓝色几何光带"},
-  {id:"harbor",label:"港湾",detail:"冷灰与暖金交错"},
-  {id:"dawn",label:"晨曦",detail:"珊瑚色晨光"},
-  {id:"grove",label:"青屿",detail:"林木与日光"},
-  {id:"dusk",label:"暮色",detail:"深蓝与晚霞"},
-  {id:"graphite",label:"石墨",detail:"克制的中性色"},
-  {id:"starport",label:"星港观测站",detail:"星云、轨道与远行流星"},
-  {id:"rain",label:"玻璃雨夜",detail:"霓虹城市与窗上细雨"},
-  {id:"abyss",label:"深海舷窗",detail:"水下光束与漂浮生物"},
-];
 const SETTINGS_PANES=[
-  {id:"appearance",label:"外观",detail:"主题与桌面壁纸",icon:"◫"},
-  {id:"sound",label:"声音",detail:"反馈音效与音量",icon:"♫"},
-  {id:"pet",label:"伙伴",detail:"桌面宠物与互动",icon:"猫"},
-  {id:"ai",label:"AI",detail:"本地连接与权限",icon:"AI"},
-  {id:"storage",label:"存储",detail:"数据、资源与备份",icon:"▤"},
+  {id:"appearance",label:"外观",detail:"桌面与显示模式"},
+  {id:"sound",label:"声音",detail:"反馈音效与音量"},
+  {id:"pet",label:"伙伴",detail:"桌面宠物与互动"},
+  {id:"ai",label:"AI",detail:"本地连接与权限"},
+  {id:"storage",label:"存储",detail:"数据、资源与备份"},
 ] as const;
 type SettingsPane=typeof SETTINGS_PANES[number]["id"];
 
@@ -229,26 +218,18 @@ export default function SettingsApp(){
   useEffect(()=>()=>{if(focusTimerRef.current)window.clearTimeout(focusTimerRef.current)},[]);
   const sectionClass=(id:string)=>`settings-section ${focusedSection===id?"search-focus":""}`;
   return <main ref={appRef} className="settings-app">
-    <header><div><strong>设置</strong><span>{activePaneMeta.detail}</span></div><b aria-hidden="true">{activePaneMeta.icon}</b></header>
+    <header><div><strong>{activePaneMeta.label}</strong><span>{activePaneMeta.detail}</span></div></header>
     <div className="settings-layout">
-      <nav className="settings-nav" aria-label="设置分类">{SETTINGS_PANES.map((pane)=><button key={pane.id} className={activePane===pane.id?"active":""} aria-current={activePane===pane.id?"page":undefined} onClick={()=>setActivePane(pane.id)}><i aria-hidden="true">{pane.icon}</i><span><strong>{pane.label}</strong><small>{pane.detail}</small></span><b aria-hidden="true">›</b></button>)}</nav>
+      <nav className="settings-nav" aria-label="设置分类">{SETTINGS_PANES.map((pane)=><button key={pane.id} className={activePane===pane.id?"active":""} aria-current={activePane===pane.id?"page":undefined} onClick={()=>setActivePane(pane.id)}><i aria-hidden="true"><SystemGlyph name={pane.id}/></i><span><strong>{pane.label}</strong><small>{pane.detail}</small></span></button>)}</nav>
       <div className="settings-scroll">
         {activePane==="appearance"&&<>
-          <section className="settings-section">
-            <div className="settings-section-heading"><strong>桌面风格</strong><span>经典桌面或未来空间，即时切换</span></div>
-            <DesktopStyleSwitch value={settings.desktopStyle} onChange={(desktopStyle)=>update({desktopStyle})}/>
-          </section>
-          <section className="settings-section">
-            <div className="settings-section-heading"><strong>场景主题</strong><span>经典桌面与未来空间都可以换装</span></div>
-            <DesktopThemePicker value={settings.desktopLook} onChange={(desktopLook)=>update({desktopLook})}/>
-          </section>
           <section className={sectionClass("theme")} data-settings-section="theme">
-            <div className="settings-section-heading"><strong>桌面壁纸</strong><span>原生主题下使用的几何场景</span></div>
-            <div className="wallpaper-options" role="radiogroup" aria-label="桌面壁纸">{WALLPAPERS.map((wallpaper)=><button key={wallpaper.id} role="radio" aria-checked={settings.wallpaper===wallpaper.id} className={settings.wallpaper===wallpaper.id?"active":""} onClick={()=>update({wallpaper:wallpaper.id})}><i className={`wallpaper-preview ${wallpaper.id}`} aria-hidden="true"><span/><span/><span/></i><span><strong>{wallpaper.label}</strong><small>{wallpaper.detail}</small></span></button>)}</div>
+            <div className="settings-section-heading"><strong>桌面系统</strong><span>同步切换桌面、窗口和应用外观</span></div>
+            <DesktopThemePicker value={settings.desktopSystem} onChange={(desktopSystem)=>update({desktopSystem})}/>
           </section>
           <section className="settings-section">
-            <div className="settings-section-heading"><strong>界面主题</strong><span>应用于窗口、菜单和控件</span></div>
-            <div className="theme-options" role="radiogroup" aria-label="桌面主题">{THEMES.map((theme)=><button key={theme.id} role="radio" aria-checked={settings.theme===theme.id} className={settings.theme===theme.id?"active":""} onClick={()=>update({theme:theme.id})}><i className={theme.id}>{theme.sample}</i><span>{theme.label}</span></button>)}</div>
+            <div className="settings-section-heading"><strong>显示模式</strong><span>应用于窗口、菜单和控件</span></div>
+            <div className="theme-options" role="radiogroup" aria-label="显示模式">{THEMES.map((theme)=><button key={theme.id} role="radio" aria-checked={settings.theme===theme.id} className={settings.theme===theme.id?"active":""} onClick={()=>update({theme:theme.id})}><i className={theme.id}>{theme.sample}</i><span>{theme.label}</span></button>)}</div>
           </section>
         </>}
         {activePane==="sound"&&<section className={`${sectionClass("sound")} sound-settings`} data-settings-section="sound">

@@ -129,3 +129,9 @@
   .slot-message { padding-inline:3px; font-size:9px; }
 }
 @media (prefers-reduced-motion:reduce) { .slot-board.train-running,.slot-board.grand-slam-flash,.slot-cell.active,.slot-cell.winner,.slot-special-banner,.go-button::after,.slot-premium-display.selecting span { animation:none; } }
+
+.windows-desktop .wolf-slot .slot-score-desk { background:color-mix(in srgb,var(--stage-bg) 75%,transparent); backdrop-filter:blur(14px); }
+.windows-desktop .wolf-slot .slot-score-card { background:var(--stage-bg); border-color:var(--stage-line); color:#f6f7fc; border-radius:var(--ui-radius); }
+.windows-desktop .slot-score-card :is(.score-card-kicker,h2,.score-balances strong,.score-stepper output) { color:var(--stage-accent); }
+.windows-desktop .slot-score-card :is(.score-stepper,.score-presets button,.score-room,.score-room button,.score-balances span,.score-stepper button,.score-continue) { border-radius:var(--ui-control); border-color:var(--stage-line); color:#e1e5fb; background:var(--stage-soft); }
+.windows-desktop .slot-score-card :is(.score-enter,.score-room button[aria-pressed=true]) { background:var(--stage-accent); color:var(--stage-bg); border-radius:var(--ui-control); border-color:transparent; }

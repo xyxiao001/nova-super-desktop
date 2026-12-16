@@ -39,3 +39,25 @@
 .desktop-file-thumbnail img { width:100%; height:100%; min-height:0; object-fit:cover; border-radius:3px; }
 @media(max-width:600px) { .windows-desktop .desktop-shortcut > .nova-app-icon,.windows-desktop .desktop-item > .nova-app-icon { --app-icon-size:62px; margin-top:0; }.desktop-file-thumbnail { width:62px; height:62px; }.windows-desktop .window-identity .nova-app-icon { --app-icon-size:28px; } }
 @media(prefers-reduced-motion:reduce) { .windows-desktop .nova-app-icon { transition:none; } }
+
+/* Windows uses freeform silhouettes with a few coloured app tiles. */
+.os-windows .nova-app-icon:not(:is(.icon-music,.icon-reader,.icon-chess,.icon-mines,.icon-wolfslot,.icon-tower,.icon-youtd2,.icon-cybercity,.icon-gomoku)) {
+  border:0; border-radius:0; background:none; box-shadow:none;
+}
+.os-windows .nova-app-icon svg { width:100%; height:100%; filter:drop-shadow(0 2px 1px #14223d47); }
+.os-windows .nova-app-icon::after { display:none; }
+.os-windows .nova-app-icon.icon-viewer { background:linear-gradient(#50c9ff,#0075d8); border-radius:15%; }
+.os-windows .nova-app-icon.icon-viewer svg { width:86%; height:86%; }
+.os-windows .nova-app-icon.icon-recycle { color:#4885aa; }
+.os-windows .nova-app-icon.icon-recycle path:first-child { opacity:.95; fill:#eaf9ff; }
+
+.os-nova .nova-app-icon.orbit-icon {
+  border:1px solid color-mix(in srgb,var(--tint) 33%,transparent);
+  color:var(--tint); border-radius:30%;
+  background:radial-gradient(ellipse at 20% -25%,color-mix(in srgb,var(--tint) 35%,transparent),transparent 75%),
+    linear-gradient(150deg,#22293ce8,#111728e8);
+  box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -2px 4px #0003,0 5px 10px #02051736;
+}
+.os-nova .orbit-icon::after { border:none; background:linear-gradient(150deg,#fff1,transparent 48%); }
+.os-nova .orbit-icon svg { width:67%; height:67%; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tint) 35%,transparent)); }
+.os-nova .window-identity .orbit-icon { border-radius:7px; box-shadow:none; }

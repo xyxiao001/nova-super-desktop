@@ -63,7 +63,7 @@ describe("desktop taskbar", () => {
     });
   });
 
-  it("groups multiple application windows under one taskbar entry", () => {
+  it.each(["nova", "macos", "windows"] as const)("groups running windows under a single taskbar entry on %s", (system) => {
     const instances: WindowInstanceMap = {
       "explorer:first": {
         id: "explorer:first",
@@ -85,6 +85,7 @@ describe("desktop taskbar", () => {
     const callback = vi.fn();
 
     const markup = renderToStaticMarkup(jsx(DesktopTaskbar, {
+      system, onSearch: callback, onShowPanel: callback, onOverview: callback,
       apps: [APP_REGISTRY.explorer],
       instances,
       focused: "explorer:second",
@@ -111,6 +112,9 @@ describe("desktop taskbar", () => {
       canHide: true,
     }));
 
+    expect(markup.includes("taskbar-search")).toBe(system === "windows");
+    expect(markup.includes("dock-overview")).toBe(system === "nova");
+    expect(markup.includes("menu-search")).toBe(system === "macos");
     expect(markup.match(/class="taskbar-entry"/g)).toHaveLength(1);
     expect(markup).toContain("项目资料");
     expect(markup).toContain("设计素材");

@@ -1,11 +1,9 @@
 export type NovaTheme = "system"|"light"|"dark";
-export type NovaWallpaper = "nova"|"harbor"|"dawn"|"grove"|"dusk"|"graphite"|"starport"|"rain"|"abyss";
-export type NovaDesktopStyle = "classic"|"future";
-export type NovaDesktopLook = "original"|"retro"|"cartoon"|"paper"|"liquid";
-export type NovaSettings = { desktopLook:NovaDesktopLook; desktopStyle:NovaDesktopStyle; theme:NovaTheme; wallpaper:NovaWallpaper; sound:boolean; volume:number };
+export type DesktopSystem = "macos" | "windows" | "nova";
+export type NovaSettings = { desktopSystem:DesktopSystem; theme:NovaTheme; sound:boolean; volume:number };
 export type NovaSound = "open"|"close"|"move"|"success"|"error";
 
-export const DEFAULT_SETTINGS:NovaSettings={desktopLook:"original",desktopStyle:"classic",theme:"system",wallpaper:"nova",sound:true,volume:.45};
+export const DEFAULT_SETTINGS:NovaSettings={desktopSystem:"nova",theme:"system",sound:true,volume:.45};
 const SETTINGS_KEY="nova-settings";
 export const CALENDAR_ALMANAC_KEY="nova-calendar-almanac-enabled";
 const SETTINGS_EVENT="nova-settings-change";
@@ -15,7 +13,12 @@ export const saveCalendarAlmanacEnabled=(enabled:boolean)=>localStorage.setItem(
 
 export const readNovaSettings=():NovaSettings=>{
   if(typeof window==="undefined")return DEFAULT_SETTINGS;
-  try{return{...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem(SETTINGS_KEY)??"{}")}}catch{return DEFAULT_SETTINGS}
+  try {
+    const { desktopSystem, theme, sound, volume } = {
+      ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"),
+    };
+    return { desktopSystem, theme, sound, volume };
+  } catch { return DEFAULT_SETTINGS; }
 };
 
 export const saveNovaSettings=(settings:NovaSettings)=>{

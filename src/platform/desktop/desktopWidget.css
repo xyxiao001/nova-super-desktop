@@ -9,3 +9,7 @@
 .desktop-pin-button span { font-size:18px; line-height:1; }
 .desktop-pin-button[aria-pressed="true"] { background:#e0e7d5; color:#42513b; }
 @media(max-width:600px) { .nova-desktop-widget { top:min(var(--widget-top),300px); } }
+
+.windows-desktop .desktop-pin-button { border-radius:var(--ui-control); border-color:var(--ui-line); background:var(--ui-field); color:var(--ui-text); }
+.windows-desktop .desktop-pin-button[aria-pressed=true] { background:var(--ui-soft); color:var(--ui-accent); }
+.windows-desktop .nova-desktop-widget { border-radius:var(--ui-radius); }

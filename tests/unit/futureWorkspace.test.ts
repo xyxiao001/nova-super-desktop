@@ -7,7 +7,7 @@ import { pairWorkspaceWindows } from "../../src/shell/futureWindowLayout";
 import { windowInstanceReducer, type WindowInstanceManagerState } from "../../src/platform/windows/windowInstanceState";
 
 const props = (): FutureWorkspaceProps => ({
-  view: "apps", overview: false, instances: {}, focused: "desktop",
+  clock: "12月16日 星期三 16:30", onOpenCalendar: vi.fn(), view: "apps", overview: false, instances: {}, focused: "desktop",
   onViewChange: vi.fn(), onDismiss: vi.fn(), onSearch: vi.fn(),
   onLaunch: vi.fn(), onFocus: vi.fn(), onMinimize: vi.fn(), onClose: vi.fn(), onPair: vi.fn(),
 });

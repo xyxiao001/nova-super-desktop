@@ -812,3 +812,25 @@
   .calendar-upcoming button,
   .calendar-event-editor { transition:none; }
 }
+
+.windows-desktop .nova-calendar {
+  --calendar-ink:var(--ui-text);
+  --calendar-muted:var(--ui-sub);
+  --calendar-line:var(--ui-line);
+  --calendar-paper:var(--ui-bg);
+  --calendar-panel:var(--ui-rail);
+  --calendar-selected:var(--ui-accent);
+  font-family:inherit;
+}
+.nova-calendar .calendar-toolbar { background:var(--ui-bg); }
+.nova-calendar :is(.calendar-month-picker select,.calendar-navigation button,.calendar-almanac-toggle,.calendar-day-agenda > header > button,.calendar-event-form input,.calendar-event-form textarea) {
+  border-radius:var(--ui-control); border-color:var(--ui-line); background:var(--ui-pane); color:var(--ui-text);
+}
+.nova-calendar .calendar-day:not(.outside,.holiday,.workday,.weekend) { background:var(--ui-pane); }
+.nova-calendar .calendar-day.today .calendar-day-number,.nova-calendar .calendar-event-form .calendar-event-submit { background:var(--ui-accent); color:var(--ui-on); }
+.nova-calendar .calendar-day.selected { box-shadow:inset 0 0 0 2px var(--ui-accent); }
+.nova-calendar .calendar-event-editor { border-radius:var(--ui-radius); background:var(--ui-bg); border-color:var(--ui-line); }
+.os-nova .nova-calendar .calendar-day { border-radius:10px; }
+.os-nova .nova-calendar .calendar-app-grid { gap:3px; background:var(--ui-bg); }
+.os-macos .nova-calendar { --calendar-selected:#f24145; }
+.os-macos .calendar-day.today .calendar-day-number { background:var(--calendar-selected); color:white; }

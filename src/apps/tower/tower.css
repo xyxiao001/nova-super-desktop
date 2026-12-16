@@ -10,3 +10,9 @@
   .magic-tower-hostbrand > span { width:30px; height:30px; }
   .magic-tower-hostbar > button { width:40px; height:40px; font-size:18px; touch-action:manipulation; }
 }
+
+.windows-desktop .magic-tower-hostbar,.windows-desktop .magic-tower-frame-loading,.windows-desktop .magic-tower-frame-error { background:var(--stage-bg); color:#e9ecf7; border-color:var(--stage-line); }
+.windows-desktop .magic-tower-hostbrand small,.windows-desktop .magic-tower-connection { color:#aeb8cb; }
+.windows-desktop .magic-tower-hostbar > button,.windows-desktop .magic-tower-frame-error button { background:var(--stage-soft); color:var(--stage-accent); border-color:var(--stage-line); border-radius:var(--ui-control); }
+.windows-desktop .magic-tower-hostbar > button:hover,.windows-desktop .magic-tower-frame-error button:hover { background:var(--stage-accent); color:var(--stage-bg); }
+.windows-desktop .magic-tower-frame-error strong { color:var(--stage-accent); }

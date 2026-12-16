@@ -50,3 +50,14 @@
 @media (max-width: 680px), (max-width: 932px) and (pointer: coarse) {
   .game-rules p,.game-rules dl { font-size:12px; }
 }
+
+.windows-desktop .chess-game { background:var(--ui-bg); color:var(--ui-text); }
+.windows-desktop .chess-toolbar,.windows-desktop .chess-game .game-rules > div { background:var(--ui-pane); border-color:var(--ui-line); }
+.windows-desktop .chess-game :is(.chess-toolbar span:not(.check),.chess-empty,.chess-moves header span,.chess-moves p b,.game-rules p,.game-rules dl) { color:var(--ui-sub); }
+.windows-desktop .chess-game :is(.chess-actions button,.chess-clock-modes button,.chess-toolbar select,.game-rules button,.game-rules dt,.game-rules h3) { background:var(--ui-field); color:var(--ui-text); border-color:var(--ui-line); border-radius:var(--ui-control); }
+.windows-desktop .chess-clock-modes { border-radius:var(--ui-control); background:var(--ui-rail); }
+.windows-desktop .chess-game .chess-clock-modes button.active { background:var(--ui-accent); color:var(--ui-on); }
+.windows-desktop .chess-game :is(.game-rules > div,.chess-moves,.chess-clock) { border-radius:var(--ui-radius); border-color:var(--ui-line); }
+.windows-desktop .chess-game .chess-moves { background:var(--ui-pane); }
+.os-nova .chess-square.dark:not(.last,.selected) { background:#716892; }
+.os-nova .chess-square.light:not(.last,.selected) { background:#e4e2f5; }

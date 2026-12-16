@@ -15,3 +15,11 @@
   .mine-board button { border-width:1px; font-size:clamp(7px,3vw,12px); touch-action:manipulation; -webkit-touch-callout:none; }
   .minesweeper > footer { min-height:20px; font-size:9px; }
 }
+
+.windows-desktop .minesweeper { background:var(--ui-bg); color:var(--ui-text); }
+.windows-desktop .minesweeper :is(.mine-difficulties,.mine-score) { background:var(--ui-rail); border-color:var(--ui-line); border-radius:var(--ui-radius); box-shadow:var(--ui-shadow); }
+.windows-desktop .minesweeper :is(.mine-difficulties button,.mine-score button) { color:var(--ui-text); border-radius:var(--ui-control); }
+.windows-desktop .minesweeper :is(.mine-difficulties small,.mine-score small,footer) { color:var(--ui-sub); }
+.windows-desktop .minesweeper :is(.mine-difficulties button.active,.mine-score button) { background:var(--ui-pane); color:var(--ui-accent); box-shadow:var(--ui-shadow); }
+.os-nova .mine-board button:not(.revealed,.mine) { background:#c5c7ee; border-radius:5px; }
+.os-macos .mine-board button:not(.revealed,.mine) { background:#dfecff; border-radius:4px; }

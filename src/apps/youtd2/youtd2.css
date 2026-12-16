@@ -44,3 +44,9 @@
 @media (prefers-reduced-motion: reduce) {
   .youtd2-frame-loading > span::after { animation:none; }
 }
+
+.windows-desktop .youtd2-hostbar,.windows-desktop .youtd2-frame-loading,.windows-desktop .youtd2-frame-error { background:var(--stage-bg); color:#e9ecf7; border-color:var(--stage-line); }
+.windows-desktop .youtd2-hostbrand small,.windows-desktop .youtd2-connection { color:#aeb8cb; }
+.windows-desktop .youtd2-hostbar > button,.windows-desktop .youtd2-frame-error button { background:var(--stage-soft); color:var(--stage-accent); border-color:var(--stage-line); border-radius:var(--ui-control); }
+.windows-desktop .youtd2-hostbar > button:hover,.windows-desktop .youtd2-frame-error button:hover { background:var(--stage-accent); color:var(--stage-bg); }
+.windows-desktop .youtd2-frame-error strong { color:var(--stage-accent); }

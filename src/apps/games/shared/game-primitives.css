@@ -6,3 +6,8 @@
   .game-result-layer footer { width:100%; }
   .game-result-layer button { min-width:0; height:44px; flex:1; font-size:13px; }
 }
+
+.windows-desktop .game-result-layer > div { background:var(--ui-pane); color:var(--ui-text); border:1px solid var(--ui-line); border-radius:var(--ui-radius); }
+.windows-desktop .game-result-layer p { color:var(--ui-sub); }
+.windows-desktop .game-result-layer button { color:var(--ui-text); background:var(--ui-bg); border-color:var(--ui-line); border-radius:var(--ui-control); }
+.windows-desktop .game-result-layer button:last-child { background:var(--ui-accent); border-color:var(--ui-accent); color:var(--ui-on); }

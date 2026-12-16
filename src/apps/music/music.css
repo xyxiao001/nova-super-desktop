@@ -1,11 +1,12 @@
 .nova-music {
-  --nm-bg: #fff;
-  --nm-panel: #f5f4f6;
-  --nm-text: #242329;
-  --nm-muted: #87838c;
-  --nm-line: #eeecf0;
-  --nm-accent: #ee4160;
-  --nm-hover: #f8f5f6;
+  --nm-bg: var(--ui-bg);
+  --nm-panel: var(--ui-pane);
+  --nm-text: var(--ui-text);
+  --nm-muted: var(--ui-sub);
+  --nm-line: var(--ui-line);
+  --nm-accent: var(--ui-accent);
+  --nm-on: var(--ui-on);
+  --nm-hover: var(--ui-soft);
   display: grid;
   grid-template-columns: 214px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 94px;
@@ -17,23 +18,6 @@
   font-size: 13px;
   position: relative;
   overflow: hidden;
-  color-scheme: light;
-}
-.nova-music.nm-dark {
-  --nm-bg: #1c1b20;
-  --nm-panel: #232227;
-  --nm-text: #f4f1f5;
-  --nm-muted: #9c96a2;
-  --nm-line: #343038;
-  --nm-hover: #30262c;
-  color-scheme: dark;
-}
-.nova-music.nm-rose {
-  --nm-bg: #fff8f8;
-  --nm-panel: #f9edf0;
-  --nm-line: #f2dfe5;
-  --nm-hover: #fceaf0;
-  --nm-accent: #bf4267;
 }
 .nova-music * {
   box-sizing: border-box;
@@ -105,7 +89,7 @@
 }
 .nova-music .nm-primary {
   background: var(--nm-accent);
-  color: #fff;
+  color: var(--nm-on);
 }
 .nova-music .nm-secondary {
   background: var(--nm-hover);
@@ -247,36 +231,6 @@
 .nm-sidebar-bottom > small {
   font-size: 9px;
   color: var(--nm-muted);
-}
-.nm-themes {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.nova-music .nm-themes button {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  border: 0;
-  padding: 0;
-}
-.nm-themes .active {
-  outline: none;
-}
-.nm-themes button svg {
-  color: #35333c;
-}
-.nm-themes .swatch-dark svg {
-  color: #fff;
-}
-.swatch-light {
-  background: #fff !important;
-}
-.swatch-dark {
-  background: #35333c !important;
-}
-.swatch-rose {
-  background: #eec4d0 !important;
 }
 .nm-main {
   min-width: 0;
@@ -1109,10 +1063,12 @@
   font-size: 10px;
   margin-top: 5px;
 }
-.nm-mini.nm-dark {
-  background: #27242aee;
-  color: white;
+.nm-mini {
+  background: var(--ui-glass);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius);
 }
+.nm-mini small { color: var(--ui-sub); }
 .nm-poster-studio {
   display: grid;
   grid-template-columns: minmax(180px, 1.1fr) minmax(190px, 1fr);
@@ -1401,9 +1357,6 @@
   }
   .nm-sidebar-bottom {
     padding: 25px 15px 5px;
-  }
-  .nm-themes {
-    flex-direction: column;
   }
   .nm-topbar {
     padding: 0 15px;
@@ -2066,32 +2019,17 @@
 .nm-glass .nm-player {
   padding: 12px 24px;
 }
-.music-window:has(.nm-glass) {
-  --nm-chrome-bg: #f5f4f6;
-  --nm-chrome-text: #242329;
-  background: var(--nm-chrome-bg);
+.nm-glass :is(.nm-sidebar, .nm-main, .nm-player, .nm-library-hero, .nm-hero-art) {
+  border-radius: var(--ui-radius);
 }
-.windows-desktop .desktop-window.music-window:has(.nm-glass),
-.windows-desktop .desktop-window.music-window.focused:has(.nm-glass) {
-  border: 0;
-  box-shadow: 0 20px 60px #0004;
+.nm-glass :is(.nm-search, .nm-track-row, .nm-song-menu, .nm-sidebar nav button) {
+  border-radius: var(--ui-control);
 }
-.music-window:has(.nm-glass.nm-dark) {
-  --nm-chrome-bg: #232227;
-  --nm-chrome-text: #f4f1f5;
-}
-.music-window:has(.nm-glass.nm-rose) {
-  --nm-chrome-bg: #f9edf0;
-}
-.music-window:has(.nm-glass) > .window-chrome {
-  background: var(--nm-chrome-bg);
-  color: var(--nm-chrome-text);
-  border-bottom: 0;
-}
-.music-window:has(.nm-glass) > .window-chrome button,
-.music-window:has(.nm-glass) .window-identity strong {
-  color: var(--nm-chrome-text);
-}
+.os-windows .nova-music.nm-glass { gap: 1px; }
+.os-windows .nm-glass::before { opacity: .08; }
+.os-macos .nova-music { --nm-accent: #d42b4c; --nm-on: white; }
+.os-nova .nm-glass .nm-sidebar { background: var(--ui-rail); }
+.os-nova .nm-glass .nm-player { box-shadow: inset 0 1px var(--ui-line); }
 @media (max-width: 850px) {
   .nova-music.nm-glass {
     grid-template-columns: 170px minmax(0, 1fr);
@@ -2150,10 +2088,6 @@
     grid-column: 2;
     padding: 0;
     margin: 0;
-  }
-  .nm-glass .nm-themes {
-    flex-direction: row;
-    gap: 8px;
   }
   .nm-sidebar nav {
     display: flex;

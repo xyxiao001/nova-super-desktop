@@ -12,40 +12,27 @@ import {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("nova settings", () => {
-  it("persists scene themes independently of desktop interaction style and wallpaper", () => {
-    let saved = JSON.stringify({ ...DEFAULT_SETTINGS, desktopStyle: "future", wallpaper: "dawn" });
+  it("keeps only the selected desktop system and the shared display and audio settings", () => {
+    let saved = JSON.stringify({ desktopLook: "retro", desktopStyle: "future", wallpaper: "grove", theme: "dark", sound: false, volume: .2 });
     vi.stubGlobal("window", { dispatchEvent: vi.fn() });
     vi.stubGlobal("localStorage", {
       getItem: () => saved,
       setItem: (_key: string, value: string) => { saved = value; },
     });
-    for (const desktopLook of ["retro", "cartoon", "paper", "liquid", "original"] as const) {
-      saveNovaSettings({ ...readNovaSettings(), desktopLook });
-      expect(readNovaSettings()).toEqual({ ...DEFAULT_SETTINGS, desktopLook, desktopStyle: "future", wallpaper: "dawn" });
+    const shared = { theme: "dark", sound: false, volume: .2 };
+    expect(readNovaSettings()).toEqual({ ...shared, desktopSystem: "nova" });
+    for (const desktopSystem of ["macos", "windows", "nova"] as const) {
+      saveNovaSettings({ ...readNovaSettings(), desktopSystem });
+      expect(readNovaSettings()).toEqual({ ...shared, desktopSystem });
+      expect(JSON.parse(saved)).toEqual({ ...shared, desktopSystem });
     }
   });
 
-  it("keeps existing settings on the classic desktop", () => {
+  it("starts on NOVA with the system display mode", () => {
     vi.stubGlobal("window", {});
-    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ theme: "dark", wallpaper: "grove", sound: false, volume: .2 }) });
-    expect(readNovaSettings()).toEqual({ desktopLook: "original", desktopStyle: "classic", theme: "dark", wallpaper: "grove", sound: false, volume: .2 });
-  });
-
-  it("saves and restores either desktop style without changing other preferences", () => {
-    let saved = JSON.stringify({ ...DEFAULT_SETTINGS, wallpaper: "grove", sound: false });
-    vi.stubGlobal("window", { dispatchEvent: vi.fn() });
-    vi.stubGlobal("localStorage", {
-      getItem: () => saved,
-      setItem: (_key: string, value: string) => { saved = value; },
-    });
-    for (const desktopStyle of ["future", "classic"] as const) {
-      saveNovaSettings({ ...readNovaSettings(), desktopStyle });
-      expect(readNovaSettings()).toEqual({ ...DEFAULT_SETTINGS, desktopStyle, wallpaper: "grove", sound: false });
-    }
-  });
-
-  it("uses the NOVA wallpaper for existing installations without a saved choice", () => {
-    expect(DEFAULT_SETTINGS.wallpaper).toBe("nova");
+    vi.stubGlobal("localStorage", { getItem: () => null });
+    expect(readNovaSettings()).toEqual(DEFAULT_SETTINGS);
+    expect(DEFAULT_SETTINGS).toMatchObject({ desktopSystem:"nova", theme:"system" });
   });
 
   it("keeps the calendar almanac disabled until the user enables it", () => {

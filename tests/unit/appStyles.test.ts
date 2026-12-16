@@ -85,19 +85,17 @@ describe("application style loading", () => {
     expect(desktop).toContain("font-size:14px; line-height:18px");
     expect(desktop).toContain(".desktop-item.positioned, .desktop-shortcut.positioned { position:static!important");
     expect(desktop).toContain(".desktop-menu { position:fixed");
-    expect(desktop).toContain(".windows-desktop.wallpaper-harbor");
-    expect(desktop).toContain(".windows-desktop.wallpaper-graphite");
-    expect(desktop).toContain(".windows-desktop.wallpaper-starport");
-    expect(desktop).toContain(".windows-desktop.wallpaper-rain");
-    expect(desktop).toContain(".windows-desktop.wallpaper-abyss");
-    expect(desktop).toContain("@keyframes wallpaperMeteor");
-    expect(desktop).toContain("@keyframes wallpaperRain");
-    expect(desktop).toContain("@keyframes wallpaperCreature");
+    const systems = await readWorkspaceFile("src/shell/desktopThemes.css");
+    for (const id of ["macos", "windows", "nova"]) {
+      expect(systems).toContain(`.os-${id} .windows-wallpaper`);
+      expect(systems).toContain(`/assets/desktop/${id}.jpg`);
+    }
+    expect(desktop).not.toContain(".wallpaper-");
     expect(desktop).toContain(".windows-taskbar,.taskbar-reveal-zone { display:none!important; }");
     expect(desktop).toContain("@keyframes mobileSearchDrop");
     expect(viewer).toContain(".photo-stage { position:relative; min-width:0; min-height:0; overflow:hidden; background:#0c0e0f; touch-action:none; }");
     expect(desktopRoot).toContain('mobileWindowOpen?"mobile-window-open":""');
-    expect(desktopRoot).toContain("wallpaper-${settings.wallpaper}");
+    expect(desktopRoot).toContain("os-${settings.desktopSystem}");
     expect(desktopRoot).toContain('startMode==="search"?"关闭搜索":"关闭开始菜单"');
     expect(page).toContain('import DesktopRoot from "../src/shell/DesktopRoot"');
     expect(page).not.toContain("useState");
@@ -123,7 +121,7 @@ describe("application style loading", () => {
     expect(notes).toContain(".notepad-app.mobile-editor-open .note-workspace");
     expect(explorer).toContain("grid-template-columns:repeat(3,minmax(0,1fr))");
     expect(focus).toContain(".focus-dial { width:min(64vw,260px,42dvh)");
-    expect(settings).toContain(".wallpaper-options");
+    expect(settings).toContain(".desktop-systems");
     expect(settings).toContain(".storage-group-toggle");
     expect(settings).toContain(".settings-reset-panel");
     expect(layout).toContain('statusBarStyle: "black-translucent"');

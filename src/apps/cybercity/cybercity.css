@@ -42,3 +42,8 @@
 .city-paused strong { font-size:22px; font-weight:400; letter-spacing:.16em; color:#e6d4ae; }
 .city-paused button { padding:12px 24px; border:1px solid #6d949b; color:#c7dedc; background:#102731; }
 @media(max-width:700px) { .city-hud { left:18px; right:18px; top:18px; gap:12px; } .city-hud h1 { font-size:20px; } .city-tools { flex-wrap:wrap; justify-content:flex-end; max-width:205px; gap:4px; } .city-tools label { padding:0 4px; } .city-tools button { padding:8px; font-size:10px; } .city-navigation { left:18px; right:18px; bottom:15px; } .city-navigation nav { flex:1; } .city-navigation nav button { padding:8px; min-width:0; flex:1; } .city-door-links { flex-direction:row; flex-wrap:wrap; width:100%; } .city-door-links > span { width:100%; } .city-help { right:18px; max-width:calc(100% - 36px); } }
+
+.windows-desktop .cybercity-experience :is(.city-help,.city-message,.city-target,.city-room-bar) { background:color-mix(in srgb,var(--stage-bg) 84%,transparent); border-color:var(--stage-line); border-radius:var(--ui-radius); backdrop-filter:blur(18px); }
+.windows-desktop .cybercity-experience :is(.city-tools select,.city-tools button,.city-room-bar button,.city-navigation button,.city-paused button) { background:var(--stage-bg); color:var(--stage-accent); border-color:var(--stage-line); border-radius:var(--ui-control); }
+.windows-desktop .city-navigation nav button[aria-pressed=true],.windows-desktop .city-paused button { background:var(--stage-accent); color:var(--stage-bg); }
+.windows-desktop .city-navigation nav button[aria-pressed=true] small { color:inherit; }

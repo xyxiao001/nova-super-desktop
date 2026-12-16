@@ -93,3 +93,14 @@
 .game-share-manual button { width:32px; height:32px; border:0; border-radius:6px; background:#ffffff12; color:inherit; font-size:22px; cursor:pointer; }
 .game-share-manual p { margin:8px 0 12px; color:#b6c6d1; font-size:12px; line-height:1.6; }
 .game-share-manual input { width:100%; padding:11px; border:1px solid #8096a6; border-radius:6px; background:#101a23; color:#e5f5ff; font-size:14px; user-select:text; }
+
+.windows-desktop .game-hall { color-scheme:dark; background:radial-gradient(ellipse at top left,var(--stage-soft),transparent 52%),var(--stage-bg); }
+.game-hall :is(.game-hall-header,.game-hall-footer) { background:#07091438; border-color:var(--stage-line); }
+.game-hall :is(.game-tile,.game-coins-confirm-layer section,.game-share-manual > div) { border-radius:var(--ui-radius); background:var(--stage-bg); border-color:var(--stage-line); }
+.game-hall .game-tile-info { background:var(--stage-soft); }
+.game-hall .game-tile:hover { border-color:var(--stage-accent); }
+.game-hall :is(.game-tile-action,.game-share-button,.game-coins-confirm-layer button,.game-hall-wallet,.game-hall-wallet button) { border-radius:var(--ui-control); }
+.game-hall .game-play-cue i,.game-hall .game-coins-confirm-layer button.confirm { background:var(--stage-accent); color:#121525; border-color:var(--stage-accent); }
+.game-hall .game-tile-record,.game-hall .game-hall-brand small { color:#b3bacd; }
+.os-nova .game-tile:hover { box-shadow:0 6px 28px var(--stage-soft); }
+.os-macos .game-hall-header { backdrop-filter:blur(24px); }

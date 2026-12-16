@@ -3,7 +3,7 @@
 import LiquidGlassSurface from "./liquidGlass/LiquidGlassSurface";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import type { AppDefinition, WindowAppId } from "../platform/apps/appRegistry";
+import { APP_REGISTRY, type AppDefinition, type WindowAppId } from "../platform/apps/appRegistry";
 import type {
   WindowInstance,
   WindowInstanceId,
@@ -12,10 +12,16 @@ import type {
 import { allWindowInstances } from "../platform/windows/windowInstanceState";
 
 import AppIcon from "./AppIcon";
+import SystemGlyph from "./SystemGlyph";
+import type { DesktopSystem } from "../../app/novaSettings";
 
 export type TaskbarMenuState = { app: WindowAppId; x: number };
 
 type DesktopTaskbarProps = {
+  system: DesktopSystem;
+  onSearch: () => void;
+  onOverview: () => void;
+  onShowPanel: () => void;
   apps: AppDefinition[];
   instances: WindowInstanceMap;
   focused: "desktop" | WindowInstanceId;
@@ -111,6 +117,7 @@ const appInstances = (
   .sort((left, right) => right.z - left.z);
 
 export default function DesktopTaskbar({
+  system, onSearch, onOverview, onShowPanel,
   apps,
   instances,
   focused,
@@ -179,6 +186,19 @@ export default function DesktopTaskbar({
 
   return (
     <>
+      {system !== "windows" && <div className="desktop-menubar">
+        {system === "macos" && <>
+          <button aria-label="系统设置" onClick={()=>onOpen("settings")}><SystemGlyph name="mac"/></button>
+          <strong>{focused === "desktop" ? "NOVA" : APP_REGISTRY[instances[focused]!.app].label}</strong>
+          <button onClick={()=>onOpen("explorer")}>文件</button>
+          <button className="start-button" onClick={onToggleStart}>应用</button>
+          <button onClick={onOpenCalendar}>日历</button>
+          <button className="menu-search" aria-label="搜索" onClick={onSearch}><SystemGlyph name="search"/></button>
+        </>}
+        <button aria-label="打开设置" onClick={()=>onOpen("settings")}><SystemGlyph name="controls"/></button>
+        <button className={`panel-trigger ${notificationCount ? "has-notices" : ""}`} aria-label="日期与通知" onClick={onShowPanel}><SystemGlyph name="panel"/></button>
+        {system === "macos" && <button className="menu-clock" onClick={onOpenCalendar}>{clock}</button>}
+      </div>}
       <button
         className="taskbar-reveal-zone"
         type="button"
@@ -209,6 +229,8 @@ export default function DesktopTaskbar({
               <i />
             </span>
           </button>
+          {system === "windows" && <button className="taskbar-search" onClick={onSearch}><SystemGlyph name="search"/>搜索</button>}
+          {system === "nova" && <button className="dock-overview" aria-label="空间总览" onClick={onOverview}><SystemGlyph name="windows"/></button>}
           {apps.map((app) => {
             const label = labelFor(app);
             const running = appInstances(instances, app.id);
@@ -300,17 +322,13 @@ export default function DesktopTaskbar({
             );
           })}
         </div>
-        <div className="taskbar-tray">
-          <LiquidGlassSurface live/>
-          <span>⌃</span>
-          <span>⌁</span>
-          <span className={notificationCount ? "notification-mark active" : "notification-mark"}>
-            ▰
-          </span>
+        {system === "windows" && <div className="taskbar-tray">
+          <button aria-label="打开设置" onClick={()=>onOpen("settings")}><SystemGlyph name="controls"/></button>
+          <button className={`panel-trigger ${notificationCount ? "has-notices" : ""}`} aria-label="日期与通知" onClick={onShowPanel}><SystemGlyph name="panel"/></button>
           <button className="taskbar-clock" aria-label="打开日历" onClick={onOpenCalendar}>
-            {clock}
+            {clock.slice(-5)}<br/>{clock.slice(0,-5)}
           </button>
-        </div>
+        </div>}
       </nav>
       {menu && menuApp && (() => {
         const running = appInstances(instances, menu.app);
