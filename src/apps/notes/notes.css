@@ -89,3 +89,29 @@
 .os-nova .note-list > button.active { background:var(--ui-pane); }
 .os-nova .note-welcome > span { border-radius:30%; background:var(--ui-soft); }
 .os-nova .note-workspace > textarea { line-height:1.85; }
+
+.os-windows .note-editor-header { background:var(--ui-bg); }
+.os-windows .note-workspace > textarea { font-family:Consolas,"Microsoft YaHei UI",monospace; }
+.os-windows .note-list > button.active { border-radius:5px; box-shadow:none; }
+.os-macos .note-editor-header { background:var(--ui-pane); border-bottom-color:transparent; }
+.os-macos .note-sidebar .note-search { background:var(--ui-hover); border:0; border-radius:12px; }
+.os-macos .note-editor-header .note-view-toggle { padding:3px; border:0; background:var(--ui-hover); }
+.os-macos .note-workspace > textarea { font-family:inherit; line-height:1.7; }
+.os-nova .note-sidebar { background:linear-gradient(var(--ui-rail),var(--ui-bg)); border:0; }
+.os-nova .note-sidebar .note-search { background:var(--ui-pane); border-radius:22px; }
+.os-nova .note-list > button.active::before { display:none; }
+.os-nova .note-list > button.active { box-shadow:inset 0 0 0 1px var(--ui-accent),var(--ui-shadow); }
+.os-nova .note-workspace > textarea { background-image:linear-gradient(transparent calc(100% - 1px),var(--ui-hover) 100%); background-origin:content-box; background-clip:content-box; background-size:100% 1.85em; background-attachment:local; }
+.os-nova .note-welcome { background:radial-gradient(ellipse at 50% 10%,var(--ui-soft),transparent 70%); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .note-view-toggle button.active,.os-nova .note-find-bar { animation:space-in .24s; }
+}
+
+@container nova-pair (max-width:650px) {
+  .notepad-app { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  .notepad-app .note-sidebar { display:grid; grid-template-columns:140px minmax(0,1fr); grid-template-rows:auto auto; }
+  .notepad-app .note-list { grid-column:2; grid-row:1/3; display:flex; align-items:center; overflow-x:auto; }
+  .notepad-app .note-list > button { flex:none; width:155px; }
+  .notepad-app .note-workspace > textarea { padding:18px; }
+  .notepad-app .note-editor-header { overflow-x:auto; padding-inline:12px; }
+}

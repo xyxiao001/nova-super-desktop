@@ -9,13 +9,18 @@ import { windowInstanceReducer, type WindowInstanceManagerState } from "../../sr
 const props = (): FutureWorkspaceProps => ({
   clock: "12月16日 星期三 16:30", onOpenCalendar: vi.fn(), view: "apps", overview: false, instances: {}, focused: "desktop",
   onViewChange: vi.fn(), onDismiss: vi.fn(), onSearch: vi.fn(),
-  onLaunch: vi.fn(), onFocus: vi.fn(), onMinimize: vi.fn(), onClose: vi.fn(), onPair: vi.fn(),
+  onLaunch: vi.fn(), onFocus: vi.fn(), onMinimize: vi.fn(), onClose: vi.fn(), onPairApps: vi.fn(), onPair: vi.fn(),
 });
 
 describe("future workspace", () => {
   it("makes every registered launcher application available in the application space", () => {
     const html = renderToStaticMarkup(jsx(FutureWorkspace, props()));
-    for (const app of LAUNCHER_APPS) expect(html).toContain(app.label);
+    expect(html).toContain('aria-label="顺时针旋转星环"');
+    expect(html).toContain('aria-label="逆时针旋转星环"');
+    for (const app of LAUNCHER_APPS) {
+      expect(html).toContain(`data-orbit-app="${app.id}"`);
+      expect(html).toContain(`aria-label="${app.label}"`);
+    }
     expect(html.match(/class="future-app-card"/g)).toHaveLength(LAUNCHER_APPS.length);
   });
 

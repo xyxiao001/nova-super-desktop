@@ -52,12 +52,14 @@
 .os-windows .nova-app-icon.icon-recycle path:first-child { opacity:.95; fill:#eaf9ff; }
 
 .os-nova .nova-app-icon.orbit-icon {
-  border:1px solid color-mix(in srgb,var(--tint) 33%,transparent);
-  color:var(--tint); border-radius:30%;
-  background:radial-gradient(ellipse at 20% -25%,color-mix(in srgb,var(--tint) 35%,transparent),transparent 75%),
-    linear-gradient(150deg,#22293ce8,#111728e8);
-  box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -2px 4px #0003,0 5px 10px #02051736;
+  border:1px solid #ffffff9c; color:white; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 125%,#ffffffb0,transparent 48%),
+    linear-gradient(160deg,color-mix(in srgb,var(--tint) 55%,white),var(--tint) 62%,color-mix(in srgb,var(--tint) 82%,#143883));
+  box-shadow:inset 1px 2px 3px #fffb,inset -1px -2px 3px #fff6,
+    0 6px 14px -4px color-mix(in srgb,var(--tint) 56%,transparent),0 2px 3px #276ea021;
 }
-.os-nova .orbit-icon::after { border:none; background:linear-gradient(150deg,#fff1,transparent 48%); }
-.os-nova .orbit-icon svg { width:67%; height:67%; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tint) 35%,transparent)); }
-.os-nova .window-identity .orbit-icon { border-radius:7px; box-shadow:none; }
+.os-nova .orbit-icon::after {
+  inset:4% 12% 47%; border:0; background:linear-gradient(#ffffff87,transparent 80%); pointer-events:none;
+}
+.os-nova .orbit-icon svg { width:64%; height:64%; filter:drop-shadow(0 1px 2px #123a7b38); }
+.os-nova .window-identity .orbit-icon { box-shadow:none; }

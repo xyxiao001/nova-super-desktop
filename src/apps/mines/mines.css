@@ -21,5 +21,19 @@
 .windows-desktop .minesweeper :is(.mine-difficulties button,.mine-score button) { color:var(--ui-text); border-radius:var(--ui-control); }
 .windows-desktop .minesweeper :is(.mine-difficulties small,.mine-score small,footer) { color:var(--ui-sub); }
 .windows-desktop .minesweeper :is(.mine-difficulties button.active,.mine-score button) { background:var(--ui-pane); color:var(--ui-accent); box-shadow:var(--ui-shadow); }
-.os-nova .mine-board button:not(.revealed,.mine) { background:#c5c7ee; border-radius:5px; }
+.os-nova .mine-board button:not(.revealed,.mine) { background:linear-gradient(145deg,#9bdafe,#58a5ef); border:1px solid #d9f6ff; border-radius:7px; box-shadow:inset 0 2px 2px #fff6,inset 0 -2px #2365ad33; }
 .os-macos .mine-board button:not(.revealed,.mine) { background:#dfecff; border-radius:4px; }
+
+.os-windows .mine-board button:not(.revealed,.mine) { background:#77ade3; border:1px solid #c7e5ff; border-radius:2px; }
+.os-windows .mine-board button:hover:not(.revealed,.mine) { background:#98cef7; }
+.os-windows .minesweeper .mine-difficulties button.active { box-shadow:inset 0 -3px var(--ui-accent); }
+.os-macos .mine-board { border:4px solid var(--ui-rail); border-radius:10px; overflow:hidden; }
+.os-macos .mine-board button:not(.revealed,.mine) { border:1px solid #fff9; box-shadow:inset 0 -1px #43609e33; }
+.os-macos .minesweeper .mine-score { border-radius:28px; background:var(--ui-pane); }
+.os-nova .mine-board { background:var(--ui-rail); border:0; box-shadow:0 8px 28px #3d83b82a; }
+.os-nova .mine-board button.revealed:not(.mine) { background:#f3fbff; border-radius:6px; border-color:#c2deee; }
+.os-nova .minesweeper .mine-score { background:var(--ui-pane); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .mine-board button.revealed { animation:mine-open .27s ease-out; }
+}
+@keyframes mine-open { from { scale:.75; opacity:.6; } }

@@ -230,7 +230,7 @@ export default function DesktopRoot({ initialApp = null }: { initialApp?: Window
   const noteItems=visibleItems.filter((item)=>item.type==="text").sort((a,b)=>b.createdAt-a.createdAt);
   const photoSourceItem=visibleItems.find((item)=>item.id===photoSourceId&&item.type==="image")??null;
   const photoEditorSource=useMemo<WorkspacePhotoSource|null>(()=>photoSourceItem?{id:photoSourceItem.id,name:photoSourceItem.name.replace(/\.[^.]+$/,"")||"照片",content:photoSourceItem.content}:null,[photoSourceItem?.content,photoSourceItem?.id,photoSourceItem?.name]);
-  const launchApp=(app:WindowAppId)=>{if(app==="notes"&&!instancesForApp(windowManager,"notes").length&&noteItems[0]){openResourceWindow("notes",{kind:"text",itemId:noteItems[0].id});return}openWindow(app)};
+  const launchApp=(app:WindowAppId)=>{if(app==="notes"&&!instancesForApp(windowManager,"notes").length&&noteItems[0])return openResourceWindow("notes",{kind:"text",itemId:noteItems[0].id});return openWindow(app)};
   const removeNote=(id:string)=>{rememberFileUndo("删除文稿");setItems((current)=>trashDesktopItems(current,[id]));closeAffected(new Set([id]));notifyFile("文稿已移到回收站");publishNovaActivityEvent("files-organized","desktop",{operation:"trash",count:1})};
   const contextItem=contextMenu?.itemId?visibleItems.find((item)=>item.id===contextMenu.itemId)??null:null;
   const rootItems=visibleItems.filter((item)=>item.parentId===null);
@@ -434,6 +434,7 @@ export default function DesktopRoot({ initialApp = null }: { initialApp?: Window
         onDismiss={()=>setFutureOverview(false)}
         onSearch={openSearch}
         onLaunch={launchApp} onFocus={focusWindow} onMinimize={minimizeWindow} onClose={closeWindow}
+        onPairApps={(left,right)=>pairWorkspaceWindows(launchApp(left),launchApp(right)).forEach(dispatchWindow)}
         onPair={(left,right)=>{pairWorkspaceWindows(left,right).forEach(dispatchWindow);setFutureOverview(false)}}/>}
     <section className="desktop-files" aria-label="桌面图标">
       {appEntries.map((app,index)=><DesktopShortcut key={app.key} id={`app:${app.key}`} label={app.label} icon={app.icon} kind={app.kind} position={positionFor(`app:${app.key}`,index)} order={desktopEntryOrder.get(`app:${app.key}`)??index} move={moveIcon} open={app.key==="weather"?showWeatherCard:app.open} onContextMenu={(x,y)=>{setContextMenu({x:Math.min(x,window.innerWidth-225),y:Math.min(y,window.innerHeight-100),appKey:app.key});setStartOpen(false)}}/>)}

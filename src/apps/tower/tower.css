@@ -16,3 +16,17 @@
 .windows-desktop .magic-tower-hostbar > button,.windows-desktop .magic-tower-frame-error button { background:var(--stage-soft); color:var(--stage-accent); border-color:var(--stage-line); border-radius:var(--ui-control); }
 .windows-desktop .magic-tower-hostbar > button:hover,.windows-desktop .magic-tower-frame-error button:hover { background:var(--stage-accent); color:var(--stage-bg); }
 .windows-desktop .magic-tower-frame-error strong { color:var(--stage-accent); }
+
+.os-windows .magic-tower-hostbar { box-shadow:inset 0 -2px var(--stage-accent); }
+.os-windows .magic-tower-hostbrand strong { font-family:inherit; }
+.os-windows .magic-tower-connection { color:#bbcee6; }
+.os-macos .magic-tower-hostbar { background:linear-gradient(#484343,#2b2626); }
+.os-macos .magic-tower-connection { padding:6px 10px; background:#ffffff12; border-radius:20px; color:#edd9be; }
+.os-macos .magic-tower-hostbar > button { border-radius:50%; }
+.os-nova .magic-tower-hostbar { background:linear-gradient(110deg,var(--ui-pane),var(--ui-soft)); color:var(--ui-text); }
+.os-nova .magic-tower-hostbar :is(small,.magic-tower-connection) { color:var(--ui-sub); }
+.os-nova .magic-tower-hostbar > button { border-radius:50%; background:var(--ui-pane); color:var(--ui-accent); box-shadow:var(--ui-shadow); }
+.os-nova .magic-tower-frame-loading { background:radial-gradient(circle at 50% 45%,#356897,var(--stage-bg)); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .magic-tower-hostbrand > span { animation:space-in .4s; }
+}

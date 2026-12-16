@@ -199,10 +199,13 @@
 .preview-windows i:first-of-type { inset:auto 0 0; border-radius:0; background:#e7f0fff0; }
 .preview-windows i:nth-of-type(2) { bottom:2%; filter:brightness(.7); }
 .preview-macos i:last-of-type { inset:0 0 auto; height:6%; background:#ffffff32; }
-.preview-nova i:last-of-type,.preview-windows i:last-of-type {
-  inset:12% 64% 29% 7%; background:radial-gradient(#e8edffbc 33%,transparent 37%) 0 0/25% 25%;
+.preview-windows i:last-of-type { inset:6% 83% 15% 4%; background:radial-gradient(#e8edffbc 33%,transparent 37%) 0 0/50% 16.66%; }
+.preview-nova i:last-of-type {
+  inset:14% 18% 24%; border-radius:50%; border:1px solid #fff;
+  background:repeating-conic-gradient(#fc547d 0 9deg,transparent 9deg 22deg,#267dff 22deg 31deg,transparent 31deg 45deg);
+  mask:radial-gradient(ellipse closest-side,transparent 82%,black 86%);
 }
-.preview-windows i:last-of-type { inset:6% 83% 15% 4%; background-size:50% 16.66%; }
+.preview-nova::after { content:"10:08"; position:absolute; top:43%; left:50%; translate:-50% -50%; color:#183e6a; font:500 12px system-ui; }
 .system-caption { display:grid; gap:2px; padding:9px 4px 5px; }
 .system-caption strong { font-size:12px; }
 .system-caption small { color:var(--ui-sub); font-size:10px; }
@@ -217,3 +220,31 @@
 .settings-app .settings-nav button small { font-size:10px; color:var(--ui-sub); }
 .settings-app .theme-options button { font-size:12px; cursor:pointer; }
 .settings-app .settings-nav button { cursor:pointer; }
+
+.os-windows .settings-app .settings-nav { background:var(--ui-bg); border:0; }
+.os-windows .settings-app .settings-nav button { min-height:44px; }
+.os-windows .settings-app .settings-control-row { margin-bottom:4px; background:var(--ui-pane); border-radius:6px; box-shadow:var(--ui-shadow); }
+.os-macos .settings-app .settings-nav button { min-height:38px; padding-block:4px; }
+.os-macos .settings-app .settings-nav button small { display:none; }
+.os-macos .settings-app .settings-nav button > i { width:24px; height:24px; color:white; background:#488aff; border:0; }
+.os-macos .settings-app .settings-nav button:nth-child(3n+2) > i { background:#ee5b5e; }
+.os-macos .settings-app .settings-nav button:nth-child(3n+3) > i { background:#7e69da; }
+.os-macos .settings-app .settings-control-list { border-radius:14px; overflow:hidden; background:var(--ui-pane); }
+.os-nova .settings-app .settings-nav { border:0; background:linear-gradient(var(--ui-rail),var(--ui-bg)); }
+.os-nova .settings-app .settings-nav button > i { border-radius:50%; background:var(--ui-pane); color:var(--ui-accent); }
+.os-nova .settings-app .settings-nav button.active { border-radius:30px; background:var(--ui-pane); box-shadow:var(--ui-shadow); }
+.os-nova .settings-app .settings-nav button.active > i { background:var(--ui-accent); color:var(--ui-on); }
+.os-nova .settings-app .settings-section-heading strong { font-size:16px; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .desktop-systems button { transition:transform .35s cubic-bezier(.25,.86,.3,1.5); }
+  .os-nova .desktop-systems button:hover { transform:translateY(-4px); }
+  .os-nova .settings-nav button.active i { animation:space-in .32s; }
+}
+
+@container nova-pair (max-width:600px) {
+  .settings-app .settings-layout { grid-template-columns:1fr; grid-template-rows:54px minmax(0,1fr); }
+  .settings-app .settings-nav { flex-direction:row; padding:6px 8px; }
+  .settings-app .settings-nav button { display:flex; min-height:40px; min-width:max-content; gap:6px; }
+  .settings-app .settings-nav button small { display:none; }
+  .settings-app .settings-scroll { padding-inline:12px; }
+}

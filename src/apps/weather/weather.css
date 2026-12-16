@@ -55,3 +55,22 @@
 .nova-weather .weather-city-results button:hover { background:var(--ui-soft); }
 .os-nova .nova-weather .weather-day-bar i { background:linear-gradient(90deg,#77c6ee,#a998ff,#ffb598); }
 .os-macos .nova-weather .weather-facts { border:1px solid var(--ui-line); background:var(--ui-field); }
+
+.os-windows .weather-facts { gap:8px; }
+.os-windows .weather-facts > div { padding:12px; background:var(--ui-pane); border:1px solid var(--ui-line); border-radius:6px; }
+.os-windows .weather-day:hover { background:var(--ui-hover); }
+.os-macos .weather-now h1 { font-weight:200; }
+.os-macos .weather-facts { margin:12px 0; padding:14px 0; gap:4px; }
+.os-macos .weather-facts > div:first-child { border:0; }
+.os-macos .weather-hourly { padding:12px 6px; border-radius:16px; background:var(--ui-field); }
+.os-nova .nova-weather:not(.weather-night) .weather-now {
+  background:radial-gradient(ellipse at 88% 10%,#fff5cd 1%,transparent 53%),linear-gradient(140deg,#9bdbff,#d5efff 55%,#ffddd5);
+  box-shadow:0 8px 22px #388ac825,inset 0 1px white;
+}
+.os-nova .weather-facts { gap:6px; }
+.os-nova .weather-facts > div { border:0; background:var(--ui-pane); padding:12px 4px; text-align:center; border-radius:18px; box-shadow:var(--ui-shadow); }
+.os-nova .weather-hour { padding-block:8px; border-radius:32px; background:var(--ui-soft); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .weather-now > .weather-symbol { animation:space-in .55s; }
+  .os-nova .weather-hour:hover { translate:0 -3px; transition:translate .25s; }
+}

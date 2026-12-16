@@ -126,3 +126,19 @@
 .photo-viewer :is(.photo-album-toolbar,.photo-album-sidebar,.photo-detail-toolbar,.photo-detail-footer,.photo-filmstrip) { border-color:var(--ui-line); }
 .os-macos .photo-album-sidebar nav button.active,.os-macos .photo-album-sidebar nav button.active output { background:var(--ui-accent); color:var(--ui-on); }
 .os-nova .photo-album-toolbar { background:var(--ui-glass); }
+
+.os-windows .photo-album-sidebar nav button.active { box-shadow:inset 3px 0 var(--ui-accent); }
+.os-windows .photo-viewer .photo-library > button { border-radius:5px; box-shadow:none; }
+.os-windows .photo-filmstrip button.active { outline:1px solid var(--ui-accent); }
+.os-macos .photo-library { gap:4px; }
+.os-macos .photo-viewer .photo-library > button { border-radius:4px; border:0; box-shadow:none; }
+.os-macos .photo-viewer :is(.photo-layout-toggle,.photo-fit-toggle) { padding:3px; border-radius:28px; background:var(--ui-hover); }
+.os-macos .photo-viewer :is(.photo-layout-toggle,.photo-fit-toggle) button.active { border-radius:28px; background:var(--ui-pane); color:var(--ui-text); box-shadow:var(--ui-shadow); }
+.os-nova .photo-album-sidebar { background:linear-gradient(165deg,var(--ui-rail),var(--ui-bg)); }
+.os-nova .photo-viewer .photo-library > button { border:4px solid var(--ui-pane); }
+.os-nova .photo-thumbnail { border-radius:16px; }
+.os-nova .photo-filmstrip button.active { box-shadow:0 0 0 2px var(--ui-accent); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .photo-thumbnail img,.os-nova .photo-filmstrip button { transition:scale .3s; }
+  .os-nova .photo-library button:hover img,.os-nova .photo-filmstrip button.active { scale:1.08; }
+}

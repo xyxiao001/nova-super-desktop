@@ -104,3 +104,30 @@
 .game-hall .game-tile-record,.game-hall .game-hall-brand small { color:#b3bacd; }
 .os-nova .game-tile:hover { box-shadow:0 6px 28px var(--stage-soft); }
 .os-macos .game-hall-header { backdrop-filter:blur(24px); }
+
+.os-windows .game-hall .game-tile { border-radius:6px; box-shadow:none; }
+.os-windows .game-hall .game-tile-info { background:#ffffff0a; }
+.os-windows .game-tile:is(:hover,:focus-visible) .game-tile-info { box-shadow:inset 0 -3px var(--stage-accent); }
+.os-macos .game-hall .game-tile-info { background:linear-gradient(115deg,#ffffff12,transparent); }
+.os-macos .game-hall .game-tile-action { border-radius:24px; background:var(--stage-soft); color:var(--stage-accent); padding:5px 10px; }
+.os-macos .game-hall .game-hall-wallet { border-radius:24px; }
+.os-nova .game-hall { color:var(--ui-text); background:linear-gradient(130deg,var(--ui-soft),var(--ui-bg)); }
+.os-nova .game-hall :is(.game-hall-header,.game-hall-footer,.game-tile,.game-tile-info) { background:var(--ui-pane); border-color:var(--ui-line); }
+.os-nova .game-hall :is(.game-hall-status,.game-hall-footer,.game-hall-brand small,.game-hall-wallet span,.game-tile-record,.game-tile-info > small) { color:var(--ui-sub); }
+.os-nova .game-hall :is(.game-hall-status b,.game-hall-wallet strong,.game-hall-wallet button,.game-tile-action,.new-game-button,.game-tile-info header span) { color:var(--ui-accent); }
+.os-nova .game-hall :is(.game-hall-wallet,.new-game-button,.game-hall-wallet button) { border-color:var(--ui-line); background:var(--ui-soft); border-radius:22px; }
+.os-nova .game-hall .game-tile { box-shadow:var(--ui-shadow); color:var(--ui-text); }
+.os-nova .game-hall .game-tile:hover { border-color:var(--ui-accent); }
+.os-nova .game-hall :is(.game-coins-confirm-layer,.game-share-manual) { color:white; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .game-tile { transition:translate .3s cubic-bezier(.16,.84,.38,1.45); }
+  .os-nova .game-tile:is(:hover,:focus-visible) { translate:0 -4px; }
+  .os-nova .game-tile:hover .game-play-cue i { animation:space-in .32s; }
+}
+
+@container nova-pair (max-width:720px) {
+  .game-hall .game-library { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+@container nova-pair (max-width:480px) {
+  .game-hall .game-library { grid-template-columns:1fr; }
+}

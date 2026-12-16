@@ -834,3 +834,31 @@
 .os-nova .nova-calendar .calendar-app-grid { gap:3px; background:var(--ui-bg); }
 .os-macos .nova-calendar { --calendar-selected:#f24145; }
 .os-macos .calendar-day.today .calendar-day-number { background:var(--calendar-selected); color:white; }
+
+.os-windows .calendar-day-number { font-size:15px; font-family:inherit; font-weight:600; }
+.os-windows .nova-calendar .calendar-day.selected { box-shadow:inset 0 -3px var(--ui-accent); background:var(--ui-soft); }
+.os-windows .calendar-navigation { gap:3px; }
+.os-macos .nova-calendar .calendar-day.selected { box-shadow:inset 0 0 0 1.5px var(--calendar-selected); }
+.os-macos .calendar-navigation { padding:2px; border-radius:20px; background:var(--ui-hover); }
+.os-macos .calendar-navigation button { border:0; border-radius:20px; }
+.os-nova .nova-calendar .calendar-day { border-color:transparent; }
+.os-nova .nova-calendar .calendar-day.selected { background:var(--ui-soft); box-shadow:inset 0 0 0 2px var(--ui-accent),var(--ui-shadow); }
+.os-nova .calendar-details { background:linear-gradient(var(--ui-soft),var(--ui-pane)); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .calendar-day.selected .calendar-day-number { animation:space-in .28s; }
+  .os-nova .calendar-event-editor { animation:space-in .32s; }
+}
+
+@container nova-pair (max-width:720px) {
+  .nova-calendar .calendar-layout { display:block; overflow:auto; }
+  .nova-calendar .calendar-month-view { grid-template-rows:28px 360px; padding:12px; }
+  .nova-calendar .calendar-details { border-left:0; padding:14px; min-height:360px; }
+  .nova-calendar .calendar-day { padding:6px; gap:3px; }
+  .nova-calendar .calendar-app-weekdays span { padding-inline:5px; }
+}
+@container nova-pair (max-width:515px) {
+  .nova-calendar { grid-template-rows:96px minmax(0,1fr); }
+  .nova-calendar .calendar-toolbar { flex-wrap:wrap; gap:4px; padding:8px; }
+  .nova-calendar .calendar-navigation { flex:1 0 100%; }
+  .nova-calendar .calendar-almanac-toggle { margin-right:auto; }
+}

@@ -2028,7 +2028,6 @@
 .os-windows .nova-music.nm-glass { gap: 1px; }
 .os-windows .nm-glass::before { opacity: .08; }
 .os-macos .nova-music { --nm-accent: #d42b4c; --nm-on: white; }
-.os-nova .nm-glass .nm-sidebar { background: var(--ui-rail); }
 .os-nova .nm-glass .nm-player { box-shadow: inset 0 1px var(--ui-line); }
 @media (max-width: 850px) {
   .nova-music.nm-glass {
@@ -2276,3 +2275,37 @@
 @keyframes nm-heart-pop { 0% { transform: scale(1); } 25% { transform: scale(.75); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @keyframes nm-heart-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--heart-x), var(--heart-y)) scale(.7); } }
 @media (prefers-reduced-motion: reduce) { .nm-heart-burst { display: none; } }
+
+.os-windows .nm-glass .nm-sidebar nav > button.selected { box-shadow:inset 3px 0 var(--nm-accent); }
+.os-windows .nm-glass .nm-player { border-top:1px solid var(--nm-line); border-radius:0; }
+.os-windows .nm-track-row.active { background:var(--nm-hover); }
+.os-macos .nm-glass .nm-sidebar nav > button svg,.os-macos .nm-glass .nm-brand > span { color:var(--nm-accent); }
+.os-macos .nm-glass .nm-sidebar nav > button.selected { background:var(--ui-hover); }
+.os-macos .nm-glass .nm-player { background:var(--ui-glass); box-shadow:0 -2px 10px #2020400e; }
+.os-macos .nm-track-row:nth-child(even):not(.active,:hover) { background:var(--ui-hover); }
+.os-nova .nm-glass .nm-sidebar { background:linear-gradient(165deg,var(--ui-soft),var(--ui-glass)); }
+.os-nova .nm-glass .nm-sidebar nav > button.selected { background:var(--nm-panel); color:var(--nm-accent); box-shadow:var(--ui-shadow); }
+.os-nova .nm-glass .nm-player { background:linear-gradient(110deg,var(--ui-pane),var(--ui-soft)); border-radius:26px; }
+.os-nova .nm-glass .nm-playing-track .nm-art { border-radius:50%; }
+.os-nova .nm-glass .nm-play-button { box-shadow:0 4px 16px #337df04d; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .nm-play-button { transition:scale .24s cubic-bezier(.24,.94,.32,1.5); }
+  .os-nova .nm-play-button:active { scale:.82; }
+  .os-nova .nm-track-row.active .nm-art { animation:space-in .36s; }
+}
+
+@container nova-pair (max-width:810px) {
+  .os-nova .nova-music.nm-glass { grid-template-columns:148px minmax(0,1fr); gap:4px; }
+  .os-nova .nm-glass .nm-sidebar { padding:16px 8px; }
+  .nm-glass .nm-content { padding:16px; }
+  .nm-glass .nm-topbar { padding-inline:14px; }
+  .nm-glass .nm-library-hero { flex-wrap:wrap; gap:10px; }
+  .nm-glass :is(.nm-table-head,.nm-track-row) { grid-template-columns:20px minmax(0,1fr) 35px 65px; gap:6px; }
+  .nm-glass :is(.nm-album-cell,.nm-table-head > span:nth-child(3)) { display:none; }
+  .nm-glass .nm-player { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; padding:6px 12px; gap:4px; }
+  .nm-glass .nm-player-center { grid-column:1/-1; grid-row:2; display:flex; align-items:center; gap:8px; }
+  .nm-glass .nm-player-right { grid-column:2; grid-row:1; gap:4px; }
+  .nm-glass .nm-seek { flex:1; }
+  .nm-glass .nm-playback-buttons { margin:0; }
+  .nm-glass .nm-playing-track .nm-art { width:34px; height:34px; }
+}

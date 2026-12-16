@@ -29,3 +29,27 @@
 .os-macos .focus-dial { padding:6px; }
 .os-nova .focus-dial { padding:5px; box-shadow:0 0 42px color-mix(in srgb,var(--ui-accent) 23%,transparent); }
 .os-nova .focus-dial strong { font-family:inherit; font-weight:400; }
+
+.os-windows .focus-presets button.active { border-radius:4px; box-shadow:inset 0 -3px var(--ui-accent); }
+.os-windows .focus-dial { padding:12px; }
+.os-windows .focus-dial strong { font-family:inherit; font-weight:600; font-variant-numeric:tabular-nums; }
+.os-macos .focus-clock { --ui-accent:#e76316; }
+.os-macos .focus-controls button,.os-macos .focus-clock .focus-presets { border-radius:28px; }
+.os-macos .focus-controls .primary { color:white; background:#2b9954; }
+.os-macos .focus-dial strong { font-family:inherit; font-weight:300; font-variant-numeric:tabular-nums; }
+.os-nova .focus-timer { background:radial-gradient(ellipse at center,var(--ui-soft),transparent 78%); }
+.os-nova .focus-dial::before { background:linear-gradient(160deg,var(--ui-pane) 30%,var(--ui-rail)); }
+.os-nova .focus-dial.running { box-shadow:0 0 0 8px var(--ui-soft),0 0 0 10px var(--ui-line),0 0 45px #38c8df54; }
+.os-nova .focus-controls button { border-radius:40px; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .focus-dial { transition:box-shadow .5s; }
+  .os-nova .focus-dial.running > div { animation:space-in .44s; }
+}
+
+@container nova-pair (max-width:620px) {
+  .focus-clock .focus-clock-body { display:block; overflow:auto; }
+  .focus-clock .focus-timer { padding:14px; border-right:0; gap:10px; }
+  .focus-clock .focus-insights { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px; }
+  .focus-clock .focus-dial { width:min(62cqw,235px); }
+  .focus-clock .focus-dial strong { font-size:42px; }
+}

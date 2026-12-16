@@ -38,3 +38,17 @@
 .drawing-actions .drawing-save { color:var(--ui-on); }
 .os-nova .drawing-stage { background-image:radial-gradient(var(--ui-line) 1px,transparent 1px); background-size:16px 16px; }
 .os-macos .drawing-toolbar { background:var(--ui-glass); }
+
+.os-windows .drawing-tools { border:0; gap:2px; background:transparent; }
+.os-windows .drawing-colors button { border-radius:4px; }
+.os-windows .drawing-stage canvas { box-shadow:0 1px 4px #152b4926; }
+.os-macos .drawing-tools { padding:2px; border:0; }
+.os-macos .drawing-app .drawing-tools button.active { background:var(--ui-pane); color:var(--ui-text); box-shadow:var(--ui-shadow); }
+.os-macos .drawing-stage canvas { box-shadow:0 8px 20px #151a382b; }
+.os-nova .drawing-app .drawing-tools { gap:4px; background:transparent; border:0; }
+.os-nova .drawing-app .drawing-tools button.active { border-radius:24px; background:var(--ui-accent); color:var(--ui-on); box-shadow:var(--ui-shadow); }
+.os-nova .drawing-toolbar { background:linear-gradient(105deg,var(--ui-pane),var(--ui-soft)); }
+.os-nova .drawing-colors button.active { box-shadow:0 0 0 2px var(--ui-pane),0 0 0 4px var(--ui-accent); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .drawing-colors button.active { animation:space-in .32s; }
+}

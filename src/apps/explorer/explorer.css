@@ -159,3 +159,30 @@
 :is(.os-nova,.os-macos) .explorer-item-icon.folder,:is(.os-nova,.os-macos) .explorer-item-icon.folder::before { background:var(--ui-accent); }
 :is(.os-nova,.os-macos) .explorer-item-icon.folder i { background:linear-gradient(#c5e5ff,#589ef8); }
 .os-nova .explorer-item-icon.folder i { background:linear-gradient(#d6d4ff,#9987f2); }
+
+@media(min-width:933px),(min-width:681px) and (pointer:fine) {
+  .os-windows .file-explorer { grid-template-rows:42px 48px minmax(0,1fr) 27px; }
+  .os-windows .explorer-address-row { grid-row:1; }
+  .os-nova .explorer-layout { gap:8px; padding:0 8px 4px; }
+  .os-nova .explorer-layout :is(.explorer-content,.explorer-sidebar) { border:0; border-radius:18px; }
+}
+.os-windows .explorer-sidebar > button.active { box-shadow:inset 3px 0 var(--ui-accent); }
+.os-windows .explorer-command-bar { background:var(--ui-pane); }
+.os-macos .file-explorer .explorer-address-row label { border-radius:18px; background:var(--ui-hover); border:0; }
+.os-macos .explorer-command-bar { background:var(--ui-glass); border-bottom:0; }
+.os-macos .explorer-content.list .explorer-items > button.selected { background:var(--ui-accent); color:var(--ui-on); }
+.os-macos .explorer-content.list .explorer-items > button.selected span { color:inherit; }
+.os-nova .explorer-command-bar { border-bottom:0; background:var(--ui-bg); }
+.os-nova .file-explorer .explorer-address-row :is(nav,label) { border-radius:24px; background:var(--ui-pane); box-shadow:var(--ui-shadow); }
+.os-nova .explorer-content.grid .explorer-items > button.selected { border-radius:18px; box-shadow:inset 0 0 0 2px var(--ui-accent); }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .explorer-content.grid .explorer-item-icon { transition:transform .25s; }
+  .os-nova .explorer-content.grid button:hover .explorer-item-icon { transform:translateY(-3px) rotate(-5deg); }
+}
+
+@container nova-pair (max-width:710px) {
+  .file-explorer .explorer-layout:not(.properties-open) { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  .file-explorer .explorer-sidebar { display:flex; gap:3px; padding-block:4px; overflow-x:auto; }
+  .file-explorer .explorer-sidebar > * { flex:none; width:max-content; }
+  .file-explorer .explorer-address-row { grid-template-columns:minmax(0,1fr) minmax(105px,32%); }
+}

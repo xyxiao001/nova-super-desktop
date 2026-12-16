@@ -191,27 +191,66 @@ export default function WindowFrame({
     );
   }, [app, instanceId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (snapMode && !isCompactDesktopViewport()) {
       setGeometry(snappedWindowGeometry(snapMode, window.innerWidth, window.innerHeight));
     }
   }, [snapMode]);
 
+  useLayoutEffect(() => {
+    const frame = windowRef.current!;
+    const desktop = frame.closest(".os-nova");
+    if (!desktop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dock = desktop.querySelector(`.task-app .icon-${app}`);
+    if (minimized) {
+      const catchIcon = dock?.animate(
+        [{ translate: "0 -12px" }, { translate: "0 2px" }, { translate: "0 0" }],
+        { duration: 360, easing: "ease-out" },
+      );
+      return () => catchIcon?.cancel();
+    }
+
+    const start = document.activeElement?.closest(".task-app")
+      ? dock
+      : desktop.querySelector(`[data-orbit-app="${app}"]`);
+    if (!start) return;
+    let opening: Animation;
+    frame.style.opacity = "0";
+    const request = requestAnimationFrame(() => {
+      const from = start.getBoundingClientRect();
+      const to = frame.getBoundingClientRect();
+      const x = from.left - to.left + (from.width - to.width) / 2;
+      const y = from.top - to.top + (from.height - to.height) / 2;
+      frame.style.removeProperty("opacity");
+      opening = frame.animate([
+        { translate: `${x}px ${y}px`, scale: ".12", opacity: 0 },
+        { translate: "0 0", scale: "1", opacity: 1 },
+      ], { duration: 420, easing: "cubic-bezier(.19,.95,.27,1.03)" });
+    });
+    return () => {
+      cancelAnimationFrame(request);
+      frame.style.removeProperty("opacity");
+      opening?.cancel();
+    };
+  }, [app, minimized]);
+
   useEffect(() => {
     const element = windowRef.current;
     if (!element || minimized || maximized || isCompactDesktopViewport()) return;
-    const observer = new ResizeObserver(() => {
-      const rect = element.getBoundingClientRect();
+    const observer = new ResizeObserver(([entry]) => {
+      // Measure the window's layout box independently of its launch animation.
+      const { inlineSize, blockSize } = entry.borderBoxSize[0];
       const isMinimized = element.classList.contains("minimized");
       const isMaximized = element.classList.contains("maximized");
-      if (!canMeasureWindowGeometry(isMinimized, isMaximized, rect.width, rect.height)) return;
+      if (!canMeasureWindowGeometry(isMinimized, isMaximized, inlineSize, blockSize)) return;
       setGeometry((current) => {
         if (!current) return current;
-        const width = Math.round(rect.width);
-        const height = Math.round(rect.height);
-        return width === Math.round(current.width) && height === Math.round(current.height)
-          ? current
-          : fitAppWindowGeometry(app, { ...current, width, height });
+        const width = Math.round(inlineSize);
+        const height = Math.round(blockSize);
+        if (width === Math.round(current.width) && height === Math.round(current.height)) return current;
+        // Split panes take their width from the desktop, even below the floating minimum.
+        const measured = { ...current, width, height };
+        return element.matches(".os-nova [data-snap]") ? measured : fitAppWindowGeometry(app, measured);
       });
     });
     observer.observe(element);
@@ -471,6 +510,7 @@ export default function WindowFrame({
     <section
       ref={windowRef}
       data-window-instance={instanceId}
+      data-snap={snapMode}
       className={`desktop-window ${app}-window window-size-${windowConfig.size} ${tablet?.inset ? "window-tablet-inset" : ""} ${minimized ? "minimized" : ""} ${taskbarPreviewing ? "taskbar-live-preview" : ""} ${maximized && !taskbarPreviewing ? "maximized" : ""} ${focused ? "focused" : ""}`}
       style={style}
       onPointerDown={onFocus}

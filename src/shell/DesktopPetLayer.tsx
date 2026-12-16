@@ -825,6 +825,7 @@ export default function DesktopPetLayer({
 
   const interactionPanel = (className = "") => <aside
     className={`desktop-pet-panel ${panelAlignRight ? "align-right" : "align-left"} ${conversation.length ? "has-chat" : ""} ${className}`}
+    data-intro={introVisible}
     aria-label={`${data.profile.name}的互动面板`}
     style={{ width: panelSize.width, height: conversation.length ? panelSize.height : undefined }}
   >

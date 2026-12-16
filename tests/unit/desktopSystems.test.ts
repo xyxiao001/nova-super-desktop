@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { jsx } from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -15,6 +16,11 @@ describe("desktop systems", () => {
       expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
       expect(html).toContain(`aria-pressed="true"><span class="system-preview preview-${id}`);
     }
+  });
+
+  it.each(REGISTERED_APPS)("defines app-specific controls for $id on each desktop", async ({ id }) => {
+    const css = await readFile(new URL(`../../src/apps/${id}/${id}.css`, import.meta.url), "utf8");
+    for (const system of DESKTOP_SYSTEMS) expect(css).toContain(`.os-${system.id} `);
   });
 
   it.each(DESKTOP_SYSTEMS)("renders the $label icon set for every application", ({id}) => {

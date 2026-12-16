@@ -49,27 +49,29 @@
 }
 .os-macos.theme-dark { --ui-bg:#222226; --ui-pane:#303035; --ui-rail:#37363fba; --ui-accent:#69adff; }
 .os-nova {
-  --ui-bg:#f0f2fb;
-  --ui-rail:#e4e8f7;
-  --ui-text:#21253a;
-  --ui-sub:#606b87;
-  --ui-accent:#534cba;
-  --ui-shadow:0 4px 12px #2b28500d,inset 0 1px 0 #fff7;
+  --ui-bg:#f1f8ff;
+  --ui-rail:#e2effc;
+  --ui-text:#163552;
+  --ui-sub:#506884;
+  --ui-accent:#0966cc;
+  --ui-shadow:0 4px 12px #2c79bd1a,inset 0 1px 0 #fff7;
   --ui-radius:20px;
   --ui-control:12px;
-  --stage-accent:#c3b7ff;
-  --stage-bg:#111424;
+  --stage-accent:#8ce5ff;
+  --stage-bg:#1a3657;
   font-family:"Avenir Next","Segoe UI","PingFang SC",sans-serif;
 }
-.os-nova.theme-dark { --ui-bg:#111424; --ui-rail:#181d31; --ui-pane:#20263d; --ui-accent:#bdadff; }
+.os-nova.theme-dark { --ui-bg:#152a41; --ui-rail:#1c354f; --ui-pane:#23405c; --ui-accent:#83d8ff; }
 .windows-desktop .windows-wallpaper { position:absolute; inset:0; background:center/cover no-repeat; }
 .os-macos .windows-wallpaper { background-image:url("/assets/desktop/macos.jpg"); }
 .os-windows .windows-wallpaper { background-image:url("/assets/desktop/windows.jpg"); }
-.os-nova .windows-wallpaper { background-image:url("/assets/desktop/nova.jpg"); background-position:60% center; }
-.theme-dark .windows-wallpaper { filter:brightness(.78) saturate(.93); }
+.os-nova .windows-wallpaper { background-image:url("/assets/desktop/nova.jpg"); background-position:center; }
+.os-macos.theme-dark .windows-wallpaper { filter:brightness(.78) saturate(.93); }
 .os-windows.theme-dark .windows-wallpaper { filter:brightness(.55) saturate(1.25); }
-.os-nova .boot-screen,.os-macos .boot-screen { background:#090c18aa; backdrop-filter:blur(36px); }
-.os-nova .boot-logo { border:3px solid #e5dfff; border-radius:50%; transform:rotate(-32deg); position:relative; }
+.os-nova .boot-screen { background:#eaf8ff88; backdrop-filter:blur(24px); color:#17589e; }
+.os-nova .boot-screen > span { color:#42719b; }
+.os-macos .boot-screen { background:#090c18aa; backdrop-filter:blur(36px); }
+.os-nova .boot-logo { border:3px solid #3984e4; border-radius:50%; transform:rotate(-32deg); position:relative; }
 .os-nova .boot-logo::before { content:""; position:absolute; inset:17px -25px; border:3px solid #fff; border-radius:50%; }
 .os-nova .boot-logo i { display:none; }
 @media(max-height:720px) and (min-width:681px) and (pointer:fine) {
@@ -122,13 +124,18 @@
 .os-macos .desktop-files { top:42px; bottom:82px; }
 .os-macos .desktop-shortcut { border-radius:14px; }
 .os-macos .desktop-shortcut strong { font-weight:550; }
-.os-nova .desktop-menubar { top:22px; right:2.2vw; height:36px; gap:3px; }
+.os-nova .desktop-menubar { top:22px; right:2.2vw; height:36px; gap:3px; color:#143c69; text-shadow:none; }
 .os-nova:has(.future-workspace.is-overview) .desktop-menubar { display:none; }
 .super-desktop:is(.os-nova,.os-macos) .system-panel { top:64px; bottom:auto; right:22px; }
 
 @media (min-width:681px) and (pointer:fine), (min-width:933px) {
   .super-desktop .desktop-window:not(.maximized) { border-radius:var(--ui-radius); }
-  .os-nova .desktop-window.focused:not(.maximized) { border-color:#adaaf3aa; box-shadow:0 30px 96px #03071c70,0 0 0 1px #aca6f74d; }
+  .os-nova .desktop-window.focused:not(.maximized) { border-color:#ffffffbd; box-shadow:0 28px 78px #24548645,0 0 0 1px #3271ac24; }
+  .os-nova .desktop-window[data-snap]:not(.maximized,.taskbar-live-preview) {
+    min-width:0; min-height:0; max-width:calc(50vw - 2px); max-height:calc(100dvh - 84px);
+  }
+  .os-nova .desktop-window[data-snap] .window-content { container:nova-pair / inline-size; }
+  .os-nova:has([data-snap=left]:not(.minimized)):has([data-snap=right]:not(.minimized)) .app-orbit { visibility:hidden; }
   .os-nova .window-chrome { padding:0 10px 0 15px; }
   .os-nova .desktop-widget-surface { top:80px; bottom:86px; }
   .os-macos .desktop-widget-surface { top:42px; bottom:86px; }
@@ -157,7 +164,7 @@
     background:#eef3ff4f; box-shadow:0 12px 36px #0d102b42,inset 0 1px 1px #ffffff9c;
     backdrop-filter:blur(24px) saturate(170%);
   }
-  .super-desktop.os-nova .taskbar-center { --dock-size:clamp(34px,3.4vw,44px); background:#191c32a8; border-color:#d7e1ff35; gap:10px; padding:9px 14px; box-shadow:0 10px 34px #03041666,inset 0 1px 0 #ffffff30; }
+  .super-desktop.os-nova .taskbar-center { --dock-size:clamp(34px,3.4vw,44px); background:#ffffff87; border-color:#fffc; border-radius:40px; gap:10px; padding:9px 14px; box-shadow:0 10px 34px #26547d35,inset 0 1px 0 #fff; }
   .super-desktop:is(.os-nova,.os-macos) .taskbar-center :is(.task-app,.start-button,.taskbar-entry,.dock-overview) {
     width:var(--dock-size); height:var(--dock-size); border-radius:14px; color:#eef1ff;
   }
@@ -169,11 +176,12 @@
   .super-desktop:is(.os-nova,.os-macos) .taskbar-preview { bottom:calc(var(--dock-size) + 16px); }
   .super-desktop:is(.os-nova,.os-macos) :is(.start-menu,.taskbar-window-menu) { bottom:88px; max-height:calc(100dvh - 110px); }
   .super-desktop.os-nova .windows-taskbar :is(.start-button,.dock-overview):hover { background:#fff2; }
+  .super-desktop.os-nova .task-app.active::after { background:#1268cb; }
   .os-nova .start-button > span { gap:4px; }
-  .os-nova .start-button i { background:#eef0ff; border-radius:3px; }
-  .os-nova .dock-overview svg { margin:auto; width:25px; height:25px; }
+  .os-nova .start-button i { background:#286bc3; border-radius:3px; }
+  .os-nova .dock-overview svg { margin:auto; color:#184f8f; width:25px; height:25px; }
   .os-nova .dock-overview { margin-right:10px; }
-  .os-nova .dock-overview::after { content:""; position:absolute; right:-10px; top:15%; height:70%; border-right:1px solid #fff3; }
+  .os-nova .dock-overview::after { content:""; position:absolute; right:-10px; top:15%; height:70%; border-right:1px solid #276abc42; }
 
   :is(.os-macos,.os-windows) .desktop-shortcut > strong { width:86px; flex:none; font-size:12px; }
   .os-windows .taskbar-tray { gap:0; }
@@ -193,4 +201,14 @@
   .super-desktop.windows-desktop .desktop-window { border:0; border-radius:0; }
   .os-macos .desktop-files { top:calc(12px + env(safe-area-inset-top)); bottom:0; }
   .super-desktop .start-menu { border-radius:16px; }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .taskbar-center .task-app > .orbit-icon { transition:transform .34s cubic-bezier(.19,.9,.28,1.5); }
+  .super-desktop.os-nova .taskbar-center .task-app:hover > .orbit-icon { transform:translateY(-10px) scale(1.24); }
+  .os-nova .taskbar-entry:is(:has(+ .taskbar-entry:hover),.taskbar-entry:hover + .taskbar-entry) .task-app > .orbit-icon { transform:translateY(-4px) scale(1.08); }
+  .os-nova :is(.start-menu,.system-panel,.window-layout-menu) { animation:space-in .28s ease-out; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .os-nova .nova-app-icon.orbit-icon { transition:none; }
 }

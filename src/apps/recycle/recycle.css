@@ -55,3 +55,16 @@
 .os-nova .recycle-list article { margin-bottom:6px; border:1px solid var(--ui-line); }
 .os-macos .recycle-list article { border:0; }
 .os-macos .recycle-list article:nth-child(even):not(.selected,:hover) { background:var(--ui-bg); }
+
+.os-windows .recycle-bin > header { background:var(--ui-bg); }
+.os-windows .recycle-list article.selected { box-shadow:inset 3px 0 var(--ui-accent); border-radius:4px; }
+.os-macos .recycle-list article { border-radius:8px; }
+.os-macos .recycle-bin > header button { border-radius:20px; box-shadow:var(--ui-shadow); }
+.os-macos .recycle-list article.selected { outline:1px solid var(--ui-accent); outline-offset:-1px; }
+.os-nova .recycle-bin { background:var(--ui-bg); }
+.os-nova .recycle-list article:not(.selected) { background:var(--ui-pane); box-shadow:var(--ui-shadow); }
+.os-nova .recycle-list article.selected { border-color:var(--ui-accent); }
+.os-nova .recycle-list article .recycle-file-icon { border-radius:50%; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .recycle-list article.selected .recycle-file-icon { animation:space-in .25s; }
+}

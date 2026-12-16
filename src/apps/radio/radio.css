@@ -118,8 +118,23 @@
 .nova-radio :is(.radio-search,.radio-station,.radio-categories button,.radio-pin) { border-radius:var(--ui-control); }
 .nova-radio .radio-categories button[aria-pressed=true] { color:var(--ui-on); }
 .nova-radio .radio-player-bar { background:var(--ui-pane); }
-.os-nova .radio-receiver { border-color:#8285c4; background:linear-gradient(145deg,#676498,#38385f 58%,#2e3255); box-shadow:0 20px 42px #10142f44,inset 0 1px #fff6; }
-.os-nova .radio-display { background:linear-gradient(140deg,#192238,#0a1020); color:#b8f3ff; }
+.os-nova .radio-receiver { border-radius:32px; border-color:#fff9; background:linear-gradient(145deg,#e6fcff,#a7dafa 58%,#91c3ee); box-shadow:0 18px 36px #2273bd35,inset 0 2px #fffd; }
+.os-nova .radio-display { border:3px solid #fff9; border-radius:20px; background:linear-gradient(140deg,#376395,#175376); color:#f4feff; }
 .os-nova .radio-signal.on i { background:#81f9e5; }
 .os-macos .radio-receiver { border-radius:24px; }
 .os-windows .radio-receiver { border-radius:10px; }
+
+.os-windows .radio-station.selected { box-shadow:inset 3px 0 var(--ui-accent); }
+.os-windows .radio-display { border-radius:4px; border-color:#5c4235; background:#152129; color:#9feaff; }
+.os-macos .radio-station-art { border-radius:10px; }
+.os-macos .radio-receiver { background:linear-gradient(145deg,#989896,#343331); border-color:#aeafac; }
+.os-macos .radio-display { border-color:#282724; border-radius:16px; }
+.os-macos .radio-station.selected { background:var(--ui-hover); border-color:transparent; }
+.os-nova .radio-station-art { border-radius:50%; }
+.os-nova .radio-receiver :is(.radio-receiver-top,.radio-receiver-top > span,.radio-receiver-foot) { color:#1a5075; }
+.os-nova .radio-display :is(.radio-display-meta,.radio-display-detail,.radio-tuner-numbers) { color:#c4eeff; }
+.os-nova .radio-receiver::before,.os-nova .radio-receiver::after { background:#749ac6; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .radio-station.selected .radio-station-art { animation:space-in .32s; }
+  .os-nova .radio-tuner > i { transition:left .45s cubic-bezier(.18,.88,.21,1.24); }
+}

@@ -50,3 +50,17 @@
 .windows-desktop .youtd2-hostbar > button,.windows-desktop .youtd2-frame-error button { background:var(--stage-soft); color:var(--stage-accent); border-color:var(--stage-line); border-radius:var(--ui-control); }
 .windows-desktop .youtd2-hostbar > button:hover,.windows-desktop .youtd2-frame-error button:hover { background:var(--stage-accent); color:var(--stage-bg); }
 .windows-desktop .youtd2-frame-error strong { color:var(--stage-accent); }
+
+.os-windows .youtd2-hostbar { border-bottom:2px solid var(--stage-accent); }
+.os-windows .youtd2-hostbrand strong { font-family:inherit; }
+.os-windows .youtd2-frame-loading .resource-load-progress { --resource-load-accent:var(--stage-accent); --resource-load-track:#3d4654; }
+.os-macos .youtd2-hostbar { background:linear-gradient(120deg,#38403e,#282a2d); }
+.os-macos .youtd2-hostbrand > span { border-radius:8px; }
+.os-macos .youtd2-connection { border-radius:22px; padding:5px 10px; color:#d1e7e4; background:#ffffff15; }
+.os-nova .youtd2-hostbar { background:linear-gradient(115deg,var(--ui-pane),var(--ui-rail)); color:var(--ui-text); }
+.os-nova .youtd2-hostbar :is(small,.youtd2-connection) { color:var(--ui-sub); }
+.os-nova .youtd2-hostbar > button { border-radius:50%; background:var(--ui-pane); color:var(--ui-accent); }
+.os-nova .youtd2-frame-loading .resource-load-progress { --resource-load-accent:#6feede; --resource-load-track:#38618c; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .youtd2-connection.ready i { animation:space-in .35s; }
+}

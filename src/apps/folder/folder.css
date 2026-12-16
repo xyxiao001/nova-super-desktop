@@ -28,3 +28,15 @@
 .folder-items .desktop-item:hover { background:var(--ui-soft); border-color:var(--ui-line); }
 .os-macos .folder-view > header button { background:var(--ui-field); box-shadow:var(--ui-shadow); }
 .os-nova .folder-view > header { background:var(--ui-rail); }
+
+.os-windows .folder-view > header { background:var(--ui-bg); box-shadow:0 1px 2px var(--ui-line); }
+.os-windows .folder-items .desktop-item:hover { border-radius:3px; border-color:var(--ui-accent); }
+.os-macos .folder-view > header { background:var(--ui-glass); }
+.os-macos .folder-items .desktop-item:hover { background:transparent; border-color:transparent; }
+.os-macos .folder-items .desktop-item:hover > strong { border-radius:5px; background:var(--ui-accent); color:var(--ui-on); }
+.os-nova .folder-view { background:var(--ui-bg); }
+.os-nova .folder-items .desktop-item { background:var(--ui-pane); border-radius:18px; box-shadow:var(--ui-shadow); }
+.os-nova .folder-items .desktop-item > strong { color:var(--ui-text); text-shadow:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .os-nova .folder-items .desktop-item:hover { translate:0 -3px; transition:translate .24s; }
+}
