@@ -2,7 +2,7 @@
 
 import "./wolfslot.css";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useLayoutEffect, type ComponentProps, type CSSProperties } from "react";
 import { playNovaSound } from "../../../app/novaSettings";
 import {
   subscribeWindowClosing,
@@ -21,6 +21,9 @@ import {
   subscribeGameCoins,
 } from "../games/shared/gameCoins";
 import {
+  availableSlotCredits,
+  resolveSlotGuess,
+  slotStepDuration,
   calculateSlotPayout,
   createSlotOutcome,
   createSlotPremiumMultiplier,
@@ -70,6 +73,41 @@ const cellPosition = (index: number) => {
   return { row: 25 - index, column: 1 };
 };
 
+function RepeatButton({ onPress, ...props }: ComponentProps<"button"> & { onPress: () => void | false }) {
+  const [held, setHeld] = useState(false);
+  const press = useRef(onPress);
+  useLayoutEffect(() => { press.current = onPress; }, [onPress]);
+  useEffect(() => {
+    if (!held || props.disabled) return;
+    let timer: number;
+    const repeat = () => {
+      if (press.current() === false) return;
+      timer = window.setTimeout(repeat, 90);
+    };
+    timer = window.setTimeout(repeat, 350);
+    const release = () => setHeld(false);
+    window.addEventListener("blur", release);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("blur", release);
+    };
+  }, [held, props.disabled]);
+  return <button type="button" {...props}
+    onPointerDown={(event) => {
+      if (event.button !== 0) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setHeld(onPress() !== false);
+    }}
+    onPointerUp={() => setHeld(false)}
+    onLostPointerCapture={() => setHeld(false)}
+    onClick={(event) => { if (event.detail === 0) onPress(); }}
+  />;
+}
+
+function Meter({ value }: { value: number }) {
+  return <strong key={value}><i aria-hidden="true">{"0".repeat(Math.max(0, 7 - String(value).length))}</i>{value}</strong>;
+}
+
 export default function WolfSlotGame() {
   const windowInstance = useWindowInstance();
   const [restored] = useState(() => loadGameProgress<SlotProgress>("wolfslot"));
@@ -96,6 +134,7 @@ export default function WolfSlotGame() {
   const [premiumMultiplier, setPremiumMultiplier] = useState<number | null>(null);
   const [premiumSelecting, setPremiumSelecting] = useState(false);
   const [grandSlamFlash, setGrandSlamFlash] = useState(false);
+  const [guessing, setGuessing] = useState(false);
   const timers = useRef<number[]>([]);
   const creditsRef = useRef(credits);
   const roomMultiplierRef = useRef(roomMultiplier);
@@ -103,6 +142,13 @@ export default function WolfSlotGame() {
   const lastBetTotal = useMemo(() => Object.values(lastBets).reduce((sum, value) => sum + value, 0), [lastBets]);
   const wagerUnit = betUnit * roomMultiplier;
 
+  const available = availableSlotCredits(credits, bonus, spinning ? 0 : totalBet);
+  const showingLast = totalBet === 0 && lastBetTotal > 0;
+  const shownBets = showingLast ? lastBets : bets;
+  const busy = spinning || guessing;
+  const schedule = (callback: () => void, delay: number) => {
+    timers.current.push(window.setTimeout(callback, delay));
+  };
   const clearTimers = () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
@@ -123,6 +169,7 @@ export default function WolfSlotGame() {
     setActive(0);
     setBonus(0);
     setSpinning(false);
+    setGuessing(false);
     setBetUnit(1);
     setRoomMultiplier(1);
     setSelectedMultiplier(1);
@@ -189,31 +236,34 @@ export default function WolfSlotGame() {
     setSpecialOutcome(null);
     setLossProtection({ streak:0, accumulatedLoss:0 });
     setEntered(false);
+    setLastRoll(null);
+    setPremiumMultiplier(null);
     setMessage("已下分，积分退回游戏大厅");
     playNovaSound("success");
   };
 
-  const addBet = (id: SymbolId) => {
+  const addBet = (id: SymbolId): false | void => {
     if (spinning) return;
     if (credits < totalBet + wagerUnit) {
       setMessage("机内积分不足，请先下分后重新上分");
       playNovaSound("error");
-      return;
+      return false;
     }
     setWinnerIndices([]);
     setSpecialOutcome(null);
     setLastRoll(null);
     setGrandSlamFlash(false);
+    setMessage(`${SYMBOLS.find((item) => item.id === id)!.label} +${wagerUnit}`);
     setBets((current) => ({ ...current, [id]: current[id] + wagerUnit }));
     playNovaSound("move");
   };
-  const addAll = () => {
+  const addAll = (): false | void => {
     if (spinning) return;
     const required = totalBet + SYMBOLS.length * wagerUnit;
     if (credits < required) {
       setMessage("机内积分不足，请先下分后重新上分");
       playNovaSound("error");
-      return;
+      return false;
     }
     setWinnerIndices([]);
     setSpecialOutcome(null);
@@ -228,8 +278,23 @@ export default function WolfSlotGame() {
     setBetUnit((current) => units[Math.max(0, Math.min(units.length - 1, units.indexOf(current) + direction))]);
     playNovaSound("move");
   };
+  const adjustBonus = (amount: number) => {
+    setBonus(bonus + amount);
+    setLastRoll(null);
+    setMessage(bonus + amount ? "猜中翻倍 · 7 点输" : "奖金已收回");
+    playNovaSound("move");
+  };
   const spin = () => {
     if (spinning) return;
+    if (bonus > 0) {
+      setMessage(`已收分 +${bonus} · GO 复投`);
+      setBonus(0);
+      setLastRoll(null);
+      setWinnerIndices([]);
+      setSpecialOutcome(null);
+      playNovaSound("success");
+      return;
+    }
     const round = resolveSlotRound(bets, lastBets);
     if (!round.total) {
       setMessage("先点击下方图案下注");
@@ -241,6 +306,7 @@ export default function WolfSlotGame() {
       playNovaSound("error");
       return;
     }
+    clearTimers();
     changeCredits(-round.total);
     if (!round.repeated) setLastBets({ ...bets });
     setMessage(round.repeated ? `复投 ${round.total}，灯轮转动中…` : `下注 ${round.total}，灯轮转动中…`);
@@ -251,17 +317,16 @@ export default function WolfSlotGame() {
     setLastRoll(null);
     playNovaSound("open");
     const roundPremiumMultiplier = createSlotPremiumMultiplier();
-    setPremiumSelecting(true);
-    const premiumTimer = window.setTimeout(() => {
-      setPremiumMultiplier(roundPremiumMultiplier);
-      setPremiumSelecting(false);
-    }, 900);
-    timers.current.push(premiumTimer);
     const outcome = createSlotOutcome();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const destination = outcome.landing;
     const steps = getSlotSpinSteps(active, destination);
-    let position = active;
+    const delays = reducedMotion ? [240] : Array.from({ length: steps }, (_, i) => slotStepDuration(i + 1, steps));
+    setPremiumSelecting(true);
+    schedule(() => {
+      setPremiumMultiplier(roundPremiumMultiplier);
+      setPremiumSelecting(false);
+    }, delays.reduce((sum, delay) => sum + delay, 0) * .82);
     const settleRound = (win: number, resultMessage: string) => {
       const settlement = settleSlotLossProtection(round.total, win, lossProtection);
       const protectedMessage = settlement.compensation > 0
@@ -279,23 +344,15 @@ export default function WolfSlotGame() {
       setMessage(protectedMessage);
       playNovaSound(win > 0 || settlement.compensation > 0 ? "success" : "error");
     };
-    const schedule = (callback: () => void, delay: number) => {
-      const timer = window.setTimeout(callback, delay);
-      timers.current.push(timer);
-    };
     const settleOutcome = (resolved: SlotOutcome) => {
       const win = calculateSlotPayout(round.bets, resolved.targets, roundPremiumMultiplier);
       const target = resolved.targets[resolved.targets.length - 1];
+      if (!resolved.special && win) setWinnerIndices([target]);
       const landed = PATH[target];
       const symbol = SYMBOLS.find((item) => item.id === landed)!;
       settleRound(win, resolved.special
         ? `${resolved.label}！${win ? `+${win} 积分` : "本轮未押中"}`
         : win ? `${symbol.label} 中奖！+${win} 积分` : `${symbol.label} 未下注，再来一次`);
-    };
-    const revealNormalOutcome = (resolved: SlotOutcome) => {
-      const target = resolved.targets[0];
-      setWinnerIndices([target]);
-      settleOutcome(resolved);
     };
     const revealTourOutcome = (resolved: SlotOutcome, startPosition: number) => {
       setWinnerIndices([]);
@@ -382,7 +439,7 @@ export default function WolfSlotGame() {
       setWinnerIndices([outcome.landing]);
       setTrainRunning(true);
       setMessage("狼灯命中，开火车中…");
-      const trainSteps = PATH.length + 8;
+      const trainSteps = reducedMotion ? 1 : PATH.length + 8;
       for (let trainStep = 1; trainStep <= trainSteps; trainStep += 1) {
         const trainTimer = window.setTimeout(() => {
           setActive((outcome.landing + trainStep) % PATH.length);
@@ -409,42 +466,54 @@ export default function WolfSlotGame() {
         timers.current.push(trainTimer);
       }
     };
-    for (let step = 1; step <= steps; step += 1) {
-      const delay = step < steps - 8 ? step * 42 : (steps - 8) * 42 + (step - (steps - 8)) * 92;
-      const timer = window.setTimeout(() => {
-        position = (position + 1) % PATH.length;
-        setActive(position);
-        if (step !== steps) return;
+    let elapsed = 0;
+    delays.forEach((delay, index) => {
+      const step = reducedMotion ? steps : index + 1;
+      elapsed += delay;
+      schedule(() => {
+        setActive((active + step) % PATH.length);
+        if (step !== steps) {
+          if (step % 5 === 0 || steps - step <= 5) playNovaSound("move");
+          return;
+        }
         if (outcome.kind === "wolf") runTrain();
-        else revealNormalOutcome(outcome);
-      }, delay);
-      timers.current.push(timer);
-    }
+        else settleOutcome(outcome);
+      }, elapsed);
+    });
   };
   const guessSize = (choice: "small" | "big") => {
-    if (spinning || bonus <= 0) return;
+    clearTimers();
     const roll = 1 + Math.floor(Math.random() * 13);
-    const won = choice === "small" ? roll <= 6 : roll >= 8;
-    setLastRoll(roll);
-    if (won) {
-      changeCredits(bonus);
-      setBonus((value) => value * 2);
-      setMessage(`${roll} · 猜中！奖励翻倍`);
-      playNovaSound("success");
-      return;
+    const result = resolveSlotGuess(choice, roll, bonus);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setGuessing(true);
+    setSpecialOutcome(null);
+    setMessage(`猜${choice === "small" ? "小" : "大"} · ${bonus} 分`);
+    playNovaSound("open");
+    if (!reducedMotion) {
+      for (let frame = 0; frame < 22; frame++) {
+        schedule(() => {
+          setLastRoll(1 + (frame * 5) % 13);
+          if (frame % 5 === 0) playNovaSound("move");
+        }, 58 * frame + frame ** 2 * 1.5);
+      }
     }
-    changeCredits(-bonus);
-    setBonus(0);
-    setMessage(`${roll} · 未猜中，本次奖励归零`);
-    playNovaSound("error");
+    schedule(() => {
+      setLastRoll(roll);
+      setGuessing(false);
+      changeCredits(result.delta);
+      setBonus(result.bonus);
+      setMessage(result.bonus ? `${roll} 点 · 猜中！奖金翻倍` : `${roll} 点 · 本次奖金归零`);
+      playNovaSound(result.bonus ? "success" : "error");
+    }, reducedMotion ? 200 : 2060);
   };
 
   return <main className="wolf-slot">
-    <section className="slot-cabinet" aria-label="童年老虎机">
+    <section className="slot-cabinet" data-phase={guessing ? "guess" : spinning ? "spin" : bonus ? "win" : "idle"} aria-label="童年老虎机">
       <div className="slot-speaker" aria-hidden="true"><i/><i/><i/></div>
       <header className="slot-displays">
-        <div className="slot-display"><small>BONUS-WIN</small><strong>{String(bonus).padStart(7, "0")}</strong></div>
-        <div className="slot-display slot-credit-display"><small>CREDIT · ×{roomMultiplier} 场</small><strong>{String(credits).padStart(7, "0")}</strong><button type="button" onClick={scoreDown} disabled={spinning}>下分</button></div>
+        <div className="slot-display"><small>BONUS-WIN</small><Meter value={bonus}/></div>
+        <div className="slot-display slot-credit-display"><small>CREDIT · ×{roomMultiplier} 场</small><Meter value={available}/><button type="button" onClick={scoreDown} disabled={busy}>下分</button></div>
       </header>
       <div className="slot-feature-strip" aria-label="特别奖励"><span>开火车</span><span>大三元</span><span>小三元</span><span>大四喜</span><span>大满贯</span></div>
 
@@ -453,24 +522,31 @@ export default function WolfSlotGame() {
           const symbol = id === "wolf" ? { id, mark:"", label:"狼" } : SYMBOLS.find((item) => item.id === id)!;
           const position = cellPosition(index);
           const variant = index === 2 ? "bar-red" : index === 3 ? "bar-black" : index === 4 ? "bar-blue" : id === "wolf" ? index === 21 ? "wolf-left" : "wolf-right" : "";
-          return <div key={index} aria-label={symbol.label} className={`slot-cell symbol-${id} ${variant} ${active === index ? "active" : ""} ${winnerIndices.includes(index) ? "winner" : ""}`} style={{ "--row": position.row, "--column": position.column } as CSSProperties}>
+          return <div key={index} aria-label={symbol.label} className={`slot-cell ${spinning && (active - index + PATH.length) % PATH.length <= 2 ? "trail" : ""} symbol-${id} ${variant} ${active === index ? "active" : ""} ${winnerIndices.includes(index) ? "winner" : ""}`} style={{ "--row": position.row, "--column": position.column } as CSSProperties}>
             {id === "bar" ? <span className="bar-stack"><b>BAR</b><em>{CELL_BADGES[index]}</em><b>BAR</b></span> : <><span>{symbol.mark}</span>{CELL_BADGES[index] && <small>{CELL_BADGES[index]}</small>}</>}
           </div>;
         })}
         <div className="wolf-moon-stage">
           <img src="/assets/games/wolf-slot/wolf-moon.png" alt="满月下长啸的狼"/>
           <b>JP</b>
-          <output>{spinning ? "--" : String(active + 1).padStart(2, "0")}</output>
+          <output key={lastRoll} aria-label="猜大小点数">{String(lastRoll ?? 0).padStart(2, "0")}</output>
+          {bonus > 0 && !specialOutcome && <div className="slot-prize" key={bonus}>{guessing ? "猜大小" : "奖金"} <strong>{bonus}</strong></div>}
           {specialOutcome && <div className={`slot-special-banner special-${specialOutcome.kind}`}><strong>{specialOutcome.label}</strong><small>{specialOutcome.detail}</small></div>}
         </div>
       </div>
 
       <div className="slot-controls">
-        <button className="all-button" type="button" onClick={addAll}>ALL<small>+{wagerUnit}</small></button>
-        <button className="arrow-button" type="button" aria-label="减少单注" onClick={() => changeBetUnit(-1)}>◀<small>押 {wagerUnit}</small></button>
-        <button className="arrow-button" type="button" aria-label="增加单注" onClick={() => changeBetUnit(1)}>▶<small>押 {wagerUnit}</small></button>
-        <button className="range-button" type="button" onClick={() => guessSize("small")} disabled={spinning || bonus <= 0}>1-6<small>小</small></button><button className="range-button" type="button" onClick={() => guessSize("big")} disabled={spinning || bonus <= 0}>8-13<small>大</small></button>
-        <button className="go-button" type="button" onClick={spin} disabled={spinning}>GO{!totalBet && lastBetTotal > 0 && <small>复投 {lastBetTotal}</small>}</button>
+        <RepeatButton className="all-button" onPress={addAll} disabled={busy || bonus > 0}>ALL<small>+{wagerUnit}</small></RepeatButton>
+        {bonus > 0 ? <>
+          <RepeatButton className="arrow-button" aria-label="转入奖金一分" disabled={busy || available === 0} onPress={() => adjustBonus(1)}>◀<small>加奖</small></RepeatButton>
+          <RepeatButton className="arrow-button" aria-label="收回奖金一分" disabled={busy} onPress={() => adjustBonus(-1)}>▶<small>收回</small></RepeatButton>
+        </> : <>
+          <button className="arrow-button" type="button" disabled={busy} aria-label="减少单注" onClick={() => changeBetUnit(-1)}>◀<small>押 {wagerUnit}</small></button>
+          <button className="arrow-button" type="button" disabled={busy} aria-label="增加单注" onClick={() => changeBetUnit(1)}>▶<small>押 {wagerUnit}</small></button>
+        </>}
+        <button className="range-button" type="button" onClick={() => guessSize("small")} disabled={busy || !bonus}>1-6<small>小</small></button>
+        <button className="range-button" type="button" onClick={() => guessSize("big")} disabled={busy || !bonus}>8-13<small>大</small></button>
+        <button className="go-button" type="button" onClick={spin} disabled={busy}>GO<small>{bonus ? "收分" : showingLast ? `复投 ${lastBetTotal}` : "开始"}</small></button>
       </div>
 
       <div className="slot-bet-panel">
@@ -484,10 +560,14 @@ export default function WolfSlotGame() {
           <span>{SLOT_MULTIPLIERS.orange}</span>
           <strong>{SLOT_MULTIPLIERS.apple}</strong>
         </div>
-        <div className="slot-bet-values">{SYMBOLS.map((symbol) => <output key={symbol.id}>{bets[symbol.id]}</output>)}</div>
-        <div className="slot-bet-buttons">{SYMBOLS.map((symbol) => <button type="button" key={symbol.id} aria-label={`${symbol.label}下注 ${wagerUnit} 分`} className={`symbol-${symbol.id}`} onClick={() => addBet(symbol.id)}><span>{symbol.mark}</span></button>)}</div>
+        <div className={`slot-bet-values ${showingLast && !busy && !bonus ? "previous" : ""}`}>{SYMBOLS.map(({ id }) =>
+          <output key={id} style={{ "--digits": String(shownBets[id]).length } as CSSProperties} data-hit={winnerIndices.some((index) => PATH[index] === id) && shownBets[id] > 0}>{String(shownBets[id]).padStart(2, "0")}</output>
+        )}</div>
+        <div className="slot-bet-buttons">{SYMBOLS.map(({ id, label, mark }) =>
+          <RepeatButton key={id} disabled={busy || bonus > 0} aria-label={`${label}下注 ${wagerUnit} 分`} className={`symbol-${id}`} onPress={() => addBet(id)}><span>{mark}</span></RepeatButton>
+        )}</div>
       </div>
-      <p className="slot-message" role="status">{message}<span>{lastRoll ? `点数 ${lastRoll} · ` : ""}{totalBet ? `当前下注 ${totalBet}` : lastBetTotal ? `GO 复投 ${lastBetTotal}` : "当前下注 0"}</span></p>
+      <p className="slot-message" role="status">{message}<span>{bonus ? "GO 收分" : spinning ? `本局 ${lastBetTotal}` : showingLast ? `上局 ${lastBetTotal}` : `已押 ${totalBet}`}</span></p>
       {!entered && <div className="slot-score-desk" role="dialog" aria-label="老虎机上分">
         <div className="slot-score-card">
           <span className="score-card-kicker">WOLF MOON · CREDIT</span>

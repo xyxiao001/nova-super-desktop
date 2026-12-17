@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  availableSlotCredits,
+  resolveSlotGuess,
+  slotStepDuration,
   calculateSlotPayout,
   createSlotOutcome,
   createSlotPremiumMultiplier,
@@ -121,5 +124,39 @@ describe("wolf slot outcomes", () => {
       compensation:0,
       next:{streak:0,accumulatedLoss:0},
     });
+  });
+});
+
+describe("wolf slot controls", () => {
+  it("reserves the wager once and separates bonus from spendable credit", () => {
+    expect(availableSlotCredits(600, 0, 16)).toBe(584);
+    expect(availableSlotCredits(584, 0, 0)).toBe(584);
+    const total = 584 + calculateSlotPayout({orange:2}, [11], 20);
+    expect(availableSlotCredits(total, 6, 0)).toBe(584);
+    const doubled = resolveSlotGuess("big", 13, 6);
+    const adjusted = total + doubled.delta;
+    expect(availableSlotCredits(adjusted, 7, 0)).toBe(589);
+    expect(availableSlotCredits(adjusted, 24, 0)).toBe(572);
+    const won = resolveSlotGuess("small", 1, 24);
+    expect(won.bonus).toBe(48);
+    expect(availableSlotCredits(adjusted + won.delta, won.bonus, 0)).toBe(572);
+    expect(availableSlotCredits(adjusted + won.delta, 0, 0)).toBe(620);
+  });
+
+  it("loses only the selected bonus on a miss or a seven", () => {
+    for (const choice of ["small", "big"] as const) {
+      expect(resolveSlotGuess(choice, 7, 12)).toEqual({bonus:0, delta:-12});
+    }
+    expect(resolveSlotGuess("small", 8, 12).delta).toBe(-12);
+    expect(resolveSlotGuess("big", 6, 12).delta).toBe(-12);
+    expect(resolveSlotGuess("small", 6, 12).bonus).toBe(24);
+    expect(resolveSlotGuess("big", 8, 12).bonus).toBe(24);
+  });
+
+  it("accelerates at the start and brakes progressively before landing", () => {
+    expect(slotStepDuration(1, 60)).toBeGreaterThan(slotStepDuration(10, 60));
+    for (let step = 50; step <= 60; step++) {
+      expect(slotStepDuration(step, 60)).toBeGreaterThan(slotStepDuration(step - 1, 60));
+    }
   });
 });

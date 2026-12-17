@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { COMPACT_DESKTOP_QUERY, isCompactDesktopViewport } from "../../../app/desktopIconInteraction";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "./icons";
 import {
@@ -105,6 +106,16 @@ export default function MusicSession() {
   const [copyResult, setCopyResult] = useState<"copied" | "manual" | null>(null);
   const [catalogError, setCatalogError] = useState("");
   const [page, setPage] = useState<Page>("library");
+  const [compact, setCompact] = useState(isCompactDesktopViewport);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [lyricsOpen, setLyricsOpen] = useState(false);
+  const previousPage = useRef<Page>("library");
+  useEffect(() => {
+    const media = window.matchMedia(COMPACT_DESKTOP_QUERY);
+    const resize = () => setCompact(media.matches);
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, []);
   const [concert, setConcert] = useState(false);
   const [stageScore, setStageScore] = useState<StageScore>({ view: openingView });
   const [shareStage, setShareStage] = useState<StageScore | undefined>();
@@ -408,8 +419,12 @@ export default function MusicSession() {
     [tracks, page, selectedPlaylist, album, query, sort],
   );
   const openPage = (next: Page) => {
+    if (compact) {
+      setToolsOpen(false);
+      if (next === "now" && page !== "now") previousPage.current = page;
+    }
     setPage(next);
-    setAlbum(null);
+    if (!compact || next !== "now") setAlbum(null);
   };
   const openEditor = (t: Track) => {
     setEditId(t.id);
@@ -447,6 +462,69 @@ export default function MusicSession() {
     { page: "show", icon: "queue", label: "歌单演出" },
     { page: "report", icon: "chart", label: "私人听歌月报" },
   ];
+  const pinButton = <button className="nm-secondary nm-desktop-pin" aria-pressed={pinned} onClick={() => musicDesktopSession.update({ pinned: !pinned })}>⌖ {pinned ? "取消桌面固定" : "钉到桌面"}</button>;
+  const importButton = (
+    <button
+      className="nm-secondary nm-import-action"
+      aria-label="导入音乐 / 歌词"
+      disabled={busy || !ready}
+      onClick={() => input.current?.click()}
+    >
+      <Icon name="plus" size={17} />
+      {busy ? "正在导入…" : compact ? "导入" : "导入音乐 / 歌词"}
+    </button>
+  );
+  const playlists = <>
+    <div className="nm-playlist-heading">
+      <small className="nm-nav-label">我的歌单</small>
+      <button
+        aria-label="新建歌单"
+        onClick={() => setShowPlaylist(!showPlaylist)}
+      >
+        <Icon name="plus" size={16} />
+      </button>
+    </div>
+    {showPlaylist && (
+      <form
+        className="nm-new-playlist"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (playlistName.trim()) {
+            const p = {
+              id: crypto.randomUUID(),
+              name: playlistName.trim(),
+              tracks: [],
+            };
+            updatePrefs({ ...prefs, playlists: [...prefs.playlists, p] });
+            setPlaylistName("");
+            setShowPlaylist(false);
+            openPage(`playlist:${p.id}`);
+          }
+        }}
+      >
+        <input
+          aria-label="歌单名称"
+          placeholder="输入歌单名称"
+          value={playlistName}
+          onChange={(e) => setPlaylistName(e.target.value)}
+        />
+        <button type="submit">创建</button>
+      </form>
+    )}
+    <nav>
+      {prefs.playlists.map((p) => (
+        <button
+          key={p.id}
+          className={page === `playlist:${p.id}` ? "selected" : ""}
+          onClick={() => openPage(`playlist:${p.id}`)}
+        >
+          <Icon name="queue" size={18} />
+          {p.name}
+        </button>
+      ))}
+    </nav>
+  </>;
+  const mobilePlayer = compact && page === "now";
   return <>
     {surface && createPortal(<div
       className={`nova-music nm-glass${page === "now" ? " nm-page-now" : ""}${page === "now" && concert && current ? " nm-stage-mode" : ""}`}
@@ -475,7 +553,7 @@ export default function MusicSession() {
           e.target.value = "";
         }}
       />
-      <aside className="nm-sidebar">
+      {!mobilePlayer && <aside className="nm-sidebar">
         <div className="nm-brand">
           <span>
             <Icon name="music" size={26} />
@@ -497,80 +575,53 @@ export default function MusicSession() {
             }}
           />
         </div>
+        {compact && importButton}
         <small className="nm-nav-label">资料库</small>
         <nav>
-          {navigation.map((n, i) => (
+          {(compact ? navigation.slice(0, 4) : navigation).map((n, i) => (
             <button
               key={n.page}
               className={`${page === n.page ? "selected" : ""} ${i === 5 ? "nm-nav-break" : ""}`}
               onClick={() => openPage(n.page)}
             >
               <Icon name={n.icon} size={19} />
-              {n.label}
+              {compact ? ["曲库", "喜欢", "专辑", "发现"][i] : n.label}
               {n.page === "library" && <small>{tracks.length}</small>}
             </button>
           ))}
+          {compact && <button className={navigation.slice(0, 4).some(n => n.page === page) ? "" : "selected"}
+            aria-expanded={toolsOpen} onClick={() => setToolsOpen(true)}>••• 更多</button>}
         </nav>
-        <div className="nm-playlist-heading">
-          <small className="nm-nav-label">我的歌单</small>
-          <button
-            aria-label="新建歌单"
-            onClick={() => setShowPlaylist(!showPlaylist)}
-          >
-            <Icon name="plus" size={16} />
-          </button>
-        </div>
-        {showPlaylist && (
-          <form
-            className="nm-new-playlist"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (playlistName.trim()) {
-                const p = {
-                  id: crypto.randomUUID(),
-                  name: playlistName.trim(),
-                  tracks: [],
-                };
-                updatePrefs({ ...prefs, playlists: [...prefs.playlists, p] });
-                setPlaylistName("");
-                setShowPlaylist(false);
-                openPage(`playlist:${p.id}`);
-              }
-            }}
-          >
-            <input
-              aria-label="歌单名称"
-              placeholder="输入歌单名称"
-              value={playlistName}
-              onChange={(e) => setPlaylistName(e.target.value)}
-            />
-            <button type="submit">创建</button>
-          </form>
-        )}
-        <nav>
-          {prefs.playlists.map((p) => (
-            <button
-              key={p.id}
-              className={page === `playlist:${p.id}` ? "selected" : ""}
-              onClick={() => openPage(`playlist:${p.id}`)}
-            >
-              <Icon name="queue" size={18} />
-              {p.name}
-            </button>
-          ))}
-        </nav>
+        {!compact && playlists}
         <div className="nm-sidebar-bottom">
           <small>你的音乐，留在你的设备。</small>
         </div>
-      </aside>
+      </aside>}
+      {compact && toolsOpen && <>
+        <button className="nm-sheet-shade" aria-label="收起更多" onClick={() => setToolsOpen(false)} />
+        <aside className="nm-tools-sheet" aria-label="更多音乐功能">
+          <header><strong>更多</strong><button aria-label="关闭更多" onClick={() => setToolsOpen(false)}><Icon name="close"/></button></header>
+          <nav>{navigation.slice(4).map(n => <button key={n.page} className={n.page === page ? "selected" : ""}
+            onClick={() => openPage(n.page)}><Icon name={n.icon}/>{n.label}</button>)}</nav>
+          {playlists}
+          {pinButton}
+        </aside>
+      </>}
       <div className="nm-main">
-        <header className="nm-topbar">
+        {(!compact || mobilePlayer) && <header className="nm-topbar">
+          {mobilePlayer && <button className="nm-collapse" aria-label="收起播放器" onClick={() => setPage(previousPage.current)}>
+            <Icon name="collapse" size={24}/>
+          </button>}
+          {mobilePlayer && current && !concert && <div className="nm-player-tabs">
+            <button aria-pressed={!lyricsOpen} onClick={() => setLyricsOpen(false)}>封面</button>
+            <button aria-pressed={lyricsOpen} onClick={() => setLyricsOpen(true)}>歌词</button>
+          </div>}
           <span>
             {page === "now" ? "正在播放" : "聆听你的世界"}
             <i> / </i>NOVA MUSIC
           </span>
           <div className="nm-topbar-actions">
-            <button className="nm-secondary nm-desktop-pin" aria-pressed={pinned} onClick={() => musicDesktopSession.update({ pinned: !pinned })}>⌖ {pinned ? "取消桌面固定" : "钉到桌面"}</button>
+            {!compact && pinButton}
             {page === "now" && current && (
               <button
                 type="button"
@@ -578,23 +629,16 @@ export default function MusicSession() {
                 aria-pressed={concert}
                 onClick={() => setConcert(!concert)}
               >
-                {concert ? "返回歌词" : "夜场演唱会"}
+                {concert ? (compact ? "返回播放" : "返回歌词") : "夜场演唱会"}
               </button>
             )}
             {page === "now" && concert && currentShareSong && (
               <button className="nm-secondary" onClick={() => openSongShare(currentShareSong, stageScore)}>分享舞台 ↗</button>
             )}
-            <button
-              className="nm-secondary nm-import-action"
-              disabled={busy || !ready}
-              onClick={() => input.current?.click()}
-            >
-              <Icon name="plus" size={17} />
-              {busy ? "正在导入…" : "导入音乐 / 歌词"}
-            </button>
+            {!compact && importButton}
             {page === "now" && current && !concert && (
               <details className="nm-now-more">
-                <summary aria-label="歌曲更多操作">••• 更多</summary>
+                <summary aria-label="歌曲更多操作">{compact ? "•••" : "••• 更多"}</summary>
                 <div className="nm-song-menu">
                   {currentShareSong && <button onClick={() => openSongShare(currentShareSong)}>分享歌曲 ↗</button>}
                   <button onClick={() => openEditor(current)}>
@@ -629,7 +673,7 @@ export default function MusicSession() {
               </details>
             )}
           </div>
-        </header>
+        </header>}
         {message && (
           <div className="nm-notice" role="status">
             {message}
@@ -639,13 +683,14 @@ export default function MusicSession() {
           </div>
         )}
         <main
+          key={compact ? page : "desktop"}
           className={`nm-content ${page === "now" ? "nm-content-now" : ""}`}
         >
           {page === "library" && !current && resumeTrack && lastPlayback && (
             <section className="nm-resume" aria-label="上次听到这里">
               <Artwork track={resumeTrack} />
               <div><small>上次听到这里 · {timeLabel(lastPlayback.time)}</small><strong>{resumeTrack.title}</strong><span>{resumeTrack.artist}</span></div>
-              <button className="nm-primary" onClick={() => void player.resume(lastPlayback)}>
+              <button className="nm-primary" aria-label={`继续听 ${resumeTrack.title}`} onClick={() => void player.resume(lastPlayback)}>
                 <Icon name="play" size={17} />继续听
               </button>
             </section>
@@ -654,7 +699,7 @@ export default function MusicSession() {
             selectedPlaylist ||
             (page === "albums" && album !== null)) && (
             <>
-              <div className="nm-library-hero">
+              {!compact && <div className="nm-library-hero">
                 <div>
                   <span className="nm-eyebrow">YOUR PERSONAL SOUNDTRACK</span>
                   <h1>{title}</h1>
@@ -695,9 +740,12 @@ export default function MusicSession() {
                     <br />A BETTER DAY.
                   </span>
                 </div>
-              </div>
+              </div>}
+              {compact && (selectedPlaylist || album !== null) && <h1 className="nm-list-name">{title}</h1>}
               <div className="nm-section-heading">
-                <h2>{selectedPlaylist ? "歌单歌曲" : "歌曲"}</h2>
+                {compact ? <button className="nm-all" disabled={!visible.length} onClick={() => playVisible(visible[0].id)}>
+                  <Icon name="play" size={18}/>播放全部 <small>{visible.length} 首</small>
+                </button> : <h2>{selectedPlaylist ? "歌单歌曲" : "歌曲"}</h2>}
                 <select
                   aria-label="排序方式"
                   value={sort}
@@ -773,7 +821,10 @@ export default function MusicSession() {
                         <summary aria-label={`${t.title} 更多操作`}>
                           •••
                         </summary>
-                        <div className="nm-song-menu">
+                        <div className="nm-song-menu" onClick={compact ? event => {
+                          event.currentTarget.closest("details")!.open = false;
+                        } : undefined}>
+                          {compact && <strong>{t.title}</strong>}
                           {shareableSong(t, catalog) && <button onClick={() => openSongShare(shareableSong(t, catalog)!)}>分享歌曲 ↗</button>}
                           <button onClick={() => openEditor(t)}>
                             编辑 / 关联歌词
@@ -843,7 +894,7 @@ export default function MusicSession() {
                       ? "没有找到匹配的歌曲"
                       : "你的下一首心动，还在路上。"}
                   </h3>
-                  <p>拖入音频与歌词，或前往「发现与下载」。</p>
+                  <p>{compact ? "导入本地音乐，或前往「发现」下载歌曲。" : "拖入音频与歌词，或前往「发现与下载」。"}</p>
                   <button
                     className="nm-secondary"
                     onClick={() => input.current?.click()}
@@ -857,7 +908,7 @@ export default function MusicSession() {
           {page === "albums" && album === null && (
             <>
               <span className="nm-eyebrow">ALBUM COLLECTION</span>
-              <h1>整张听，才完整。</h1>
+              <h1>{compact ? "我的专辑" : "整张听，才完整。"}</h1>
               <div className="nm-album-grid">
                 {[...new Set(tracks.map((t) => t.album))].map((name) => {
                   const songs = tracks.filter((t) => t.album === name);
@@ -878,7 +929,7 @@ export default function MusicSession() {
             <>
               <div className="nm-catalog-heading">
                 <span className="nm-eyebrow">CURATED FOR YOUR MOMENTS</span>
-                <h1>好音乐，值得留下。</h1>
+                <h1>{compact ? "发现音乐" : "好音乐，值得留下。"}</h1>
                 <p>精选音乐与原始歌词，一起下载。离线也能完整聆听。</p>
                 <button
                   className="nm-primary"
@@ -986,7 +1037,7 @@ export default function MusicSession() {
                 updatePrefs({ ...prefs, spectrumVisible })
               }
             >
-              <div className="nm-now">
+              <div className={mobilePlayer && !lyricsOpen ? "nm-now nm-cover-view" : "nm-now"}>
                 <div className="nm-now-art">
                   <span className="nm-now-eyebrow">正在聆听</span>
                   <Artwork track={current} size="large" />
@@ -998,14 +1049,14 @@ export default function MusicSession() {
                     {current.artist} <span>· {current.album}</span>
                   </p>
                 </div>
-                <LyricView
+                {(!mobilePlayer || lyricsOpen) && <LyricView
                   lyrics={parsed}
                   searching={lyricSearchId === current.id}
                   time={lyricTime}
                   seek={(t) =>
                     player.seek(Math.max(0, t - parsed.offset - current.offset))
                   }
-                />
+                />}
               </div>
             </ImmersiveStage>
           )}
@@ -1084,7 +1135,8 @@ export default function MusicSession() {
           )}
         </main>
       </div>
-      <footer className="nm-player">
+      {(!compact || current || player.queue.length > 0) && <footer className="nm-player">
+        {compact && !mobilePlayer && current && <progress aria-label="当前播放进度" value={player.time} max={player.duration}/> }
         <button
           className="nm-playing-track"
           disabled={!current}
@@ -1195,7 +1247,8 @@ export default function MusicSession() {
             onChange={(e) => updatePrefs({ ...prefs, volume: +e.target.value })}
           />
         </div>
-      </footer>
+      </footer>}
+      {compact && queueOpen && <button className="nm-sheet-shade" aria-label="收起队列" onClick={() => setQueueOpen(false)} />}
       {queueOpen && (
         <aside className="nm-queue">
           <header>
@@ -1212,6 +1265,7 @@ export default function MusicSession() {
                   key={`${id}-${i}`}
                   className={id === player.id ? "selected" : ""}
                 >
+                  {compact && <Artwork track={t} />}
                   <button onClick={() => void player.play(id)}>
                     {t.title}
                     <small>{t.artist}</small>

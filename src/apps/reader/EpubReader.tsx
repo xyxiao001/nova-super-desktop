@@ -6,6 +6,8 @@ import { publishNovaActivityEvent, readingMilestoneForProgress } from "../../../
 import { readerExcerpt, type ReaderPreferences, type StoredBook } from "./readerCore";
 import { decodeEpub, type EpubBookmark, type EpubEngine, type EpubLocation, type EpubSearchResult, type EpubSelection, type EpubTocItem } from "./epubCore";
 import { readEpubLocation, readReaderBookmarks, saveEpubLocation, saveReaderActivity, saveReaderBookmarks } from "./readerPersistence";
+import { bindReaderGestures } from "./readerGestures";
+import ReaderNavigation from "./ReaderNavigation";
 import ReaderCompanion from "./ReaderCompanion";
 
 type Props = {
@@ -37,6 +39,7 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
   const previousProgress = useRef<number | null>(null);
   const mountedRef = useRef(true);
   const [toc, setToc] = useState<EpubTocItem[]>([]);
+  const [hidden, setHidden] = useState(() => window.matchMedia("(max-width:680px),(max-width:932px) and (pointer:coarse)").matches);
   const [ready, setReady] = useState(false);
   const [fixedLayout, setFixedLayout] = useState(false);
   const [panel, setPanel] = useState<"chapters" | "bookmarks" | "search" | "settings" | null>(null);
@@ -96,7 +99,13 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
           if (timerRef.current) clearTimeout(timerRef.current);
           timerRef.current = setTimeout(persistLocation, 700);
         },
-        onSelection: setSelection,
+        bindGestures: bindReaderGestures,
+        onToggle: () => { setPanel(null); setHidden(value => !value); },
+        onReveal: () => { setPanel(null); setHidden(false); },
+        onSelection: next => {
+          setSelection(next);
+          if (next) setHidden(false);
+        },
         onError: setMessage,
       });
       if (!mountedRef.current) return;
@@ -153,8 +162,20 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
     return () => { cancelled = true; clearTimeout(timer); };
   }, [panel, query, ready]);
 
+  useEffect(() => {
+    if (!active || !ready) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setPanel(null); setHidden(false); return; }
+      if (panel || (event.target as HTMLElement).closest("input,textarea,select,button,[contenteditable=true]")) return;
+      if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); run(engine => engine.next()); }
+      if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); run(engine => engine.prev()); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [active, panel, ready]);
+
   const sidebarOpen = panel === "chapters" || panel === "bookmarks";
-  return <div className={`reader-reading reader-epub theme-${preferences.theme}`}>
+  return <div className={`reader-reading reader-epub immersive theme-${preferences.theme} ${hidden ? "chrome-hidden" : ""}`}>
     <header className="reader-toolbar">
       <div className="reader-toolbar-navigation"><button aria-label="返回书架" onClick={() => { persistLocation(); onBack(); }}>←<span className="reader-toolbar-label">书架</span></button><button aria-label="打开目录" aria-expanded={sidebarOpen} onClick={() => togglePanel("chapters")}>☰</button></div>
       <div className="reader-book-heading"><strong>{book.title}</strong><small>{location?.chapterTitle}</small></div>
@@ -162,10 +183,11 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
         <button aria-label="摘录到记事本" disabled={!selection} onClick={createExcerpt}>✎</button>
         <button aria-label="搜索书内内容" aria-expanded={panel === "search"} disabled={!ready} onClick={() => togglePanel("search")}>⌕</button>
         <button aria-label="添加书签" disabled={!ready} onClick={addBookmark}>☆</button>
-        <span className="reader-toolbar-progress">{progress}%</span>
+        <button aria-label="进入沉浸阅读" title="沉浸阅读" onClick={() => { setPanel(null); setHidden(true); }}>⛶</button>
         <button aria-label="阅读设置" aria-expanded={panel === "settings"} onClick={() => togglePanel("settings")}>Aa</button>
       </div>
     </header>
+    <ReaderCompanion bookId={book.id} active={active} hidden={hidden} />
     <div className="reader-body">
       {panel && <button className={sidebarOpen ? "reader-sidebar-scrim" : "reader-panel-scrim"} aria-label="关闭阅读面板" onClick={() => setPanel(null)} />}
       {sidebarOpen && <aside className="reader-chapters"><header><div><button className={panel === "chapters" ? "active" : ""} onClick={() => setPanel("chapters")}>目录</button><button className={panel === "bookmarks" ? "active" : ""} onClick={() => setPanel("bookmarks")}>书签</button></div><button aria-label="关闭目录" onClick={() => setPanel(null)}>×</button></header>
@@ -174,15 +196,15 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
       <main className="reader-epub-stage">
         <iframe ref={frameRef} title={`${book.title} EPUB 正文`} src="/reader/index.html" onLoad={() => void open()} />
         {!ready && !message && <div className="reader-epub-loading">正在打开 EPUB…</div>}
-        <footer className="reader-epub-navigation"><button aria-label="上一页" disabled={!ready} onClick={() => run((engine) => engine.prev())}>←</button><span>{progress}%</span><button aria-label="下一页" disabled={!ready} onClick={() => run((engine) => engine.next())}>→</button></footer>
+        <ReaderNavigation chapter={location?.chapterTitle ?? ""} progress={progress} disabled={!ready}
+          previous={() => run(engine => engine.prev())} next={() => run(engine => engine.next())}/>
       </main>
-      <ReaderCompanion bookId={book.id} active={active} />
       {panel === "search" && <aside className="reader-search-panel"><header><label><input aria-label="搜索书内内容" placeholder="搜索当前书籍" value={query} onChange={(event) => { setQuery(event.target.value); if (!event.target.value.trim()) { setResults([]); setSearching(false); } }} /></label><button aria-label="关闭搜索" onClick={() => setPanel(null)}>×</button></header><div>{searching ? <p>正在搜索…</p> : results.map((item) => <button key={item.cfi} onClick={() => goTo(item.cfi)}><strong>{item.label}</strong><span>{item.excerpt}</span></button>)}{query && !searching && !results.length && <p>没有找到相关内容</p>}</div></aside>}
       {panel === "settings" && <aside className="reader-settings"><header><strong>阅读设置</strong><button aria-label="关闭阅读设置" onClick={() => setPanel(null)}>×</button></header>
         {!fixedLayout && <><span className="reader-setting-label">阅读方式</span><div className="reading-mode-options">{(["scroll", "page"] as const).map((mode) => <button key={mode} className={preferences.readingMode === mode ? "active" : ""} onClick={() => onPreferences({ ...preferences, readingMode: mode })}>{mode === "scroll" ? "上下滚动" : "左右翻页"}</button>)}</div></>}
         <span className="reader-setting-label">阅读背景</span><div className="theme-options">{(["paper", "green", "night"] as const).map((theme) => <button key={theme} className={`${theme} ${preferences.theme === theme ? "active" : ""}`} onClick={() => onPreferences({ ...preferences, theme })}>{theme === "paper" ? "纸张" : theme === "green" ? "护眼" : "夜间"}</button>)}</div>
         {!fixedLayout && <><span className="reader-setting-label">字号 <output>{preferences.fontSize}px</output></span><input aria-label="字号" type="range" min="15" max="30" value={preferences.fontSize} onChange={(event) => onPreferences({ ...preferences, fontSize: Number(event.target.value) })} /><span className="reader-setting-label">行距 <output>{preferences.lineHeight.toFixed(1)}</output></span><input aria-label="行距" type="range" min="1.5" max="2.3" step=".1" value={preferences.lineHeight} onChange={(event) => onPreferences({ ...preferences, lineHeight: Number(event.target.value) })} /></>}
-        {!fixedLayout && preferences.readingMode === "page" && <><span className="reader-setting-label">翻页动画</span><div className="animation-options">{(["slide", "none"] as const).map((animation) => <button key={animation} className={preferences.animation === animation ? "active" : ""} onClick={() => onPreferences({ ...preferences, animation })}>{animation === "slide" ? "滑动" : "无"}</button>)}</div></>}
+        {!fixedLayout && preferences.readingMode === "page" && <><span className="reader-setting-label">翻页动画</span><div className="animation-options">{(["page", "slide", "none"] as const).map((animation) => <button key={animation} className={preferences.animation === animation ? "active" : ""} onClick={() => onPreferences({ ...preferences, animation })}>{animation === "page" ? "仿真" : animation === "slide" ? "滑动" : "无"}</button>)}</div></>}
         <p>{fixedLayout ? "本书使用固定版式，保留原书排版。" : "保留原书图文与目录；进度保存在当前设备。"}</p>
       </aside>}
     </div>

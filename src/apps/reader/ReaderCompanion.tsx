@@ -8,7 +8,7 @@ const whispers = [
   "偶尔看看窗外，让眼睛也读一读远处的风景。",
 ];
 
-export default function ReaderCompanion({ bookId, active = false }: { bookId?: string; active?: boolean }) {
+export default function ReaderCompanion({ bookId, active = false, hidden }: { bookId?: string; active?: boolean; hidden?: boolean }) {
   const [stats, setStats] = useState<ReadingStats>({ days: {} });
   const [session, setSession] = useState(0);
   const [reminder, setReminder] = useState(false);
@@ -34,6 +34,8 @@ export default function ReaderCompanion({ bookId, active = false }: { bookId?: s
     });
   }, [bookId, active, resting]);
 
+  useEffect(() => { if (hidden) setExpanded(false); }, [hidden]);
+
   const summary = summarizeReading(stats, Date.now(), bookId);
   const plant = summary.total >= 5 * 3_600_000 ? ["🌳", "书香小树"] : summary.total >= 3_600_000 ? ["🌿", "新叶初长"] : ["🌱", "阅读小苗"];
   const postpone = () => {
@@ -56,8 +58,8 @@ export default function ReaderCompanion({ bookId, active = false }: { bookId?: s
 
   if (!bookId) return <section className="reader-statistics-card" aria-label="阅读统计">{content}</section>;
   return <div className="reader-companion">
-    <details className="reader-statistics-popover" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-      <summary aria-label="阅读统计"><span aria-hidden="true">{plant[0]}</span>{resting ? "休息中" : `本次 ${readingDuration(session)}`}</summary>
+    <details hidden={hidden} className="reader-statistics-popover" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary aria-label="阅读统计" title="阅读统计"><span aria-hidden="true">{plant[0]}</span><time>{resting ? "休息中" : `${Math.floor(session / 60000)} 分钟`}</time></summary>
       <section className="reader-statistics-card" aria-label="阅读统计详情">{content}</section>
     </details>
     {active && (reminder || resting) && <aside className="reader-rest-notice" role="status">

@@ -34,6 +34,9 @@ export type EpubEngine = {
     preferences: ReaderPreferences;
     cfi?: string;
     active: boolean;
+    bindGestures: typeof import("./readerGestures").bindReaderGestures;
+    onToggle: () => void;
+    onReveal: () => void;
     onLocation: (location: EpubLocation) => void;
     onSelection: (selection: EpubSelection | null) => void;
     onError: (message: string) => void;

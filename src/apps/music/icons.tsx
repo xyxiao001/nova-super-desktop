@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 const paths = {
+  collapse: "m5 9 7 7 7-7",
   chart: "M4 3v18h17M8 16v-4M13 16V7M18 16v-7",
   music:
     "M9 18V5l11-2v13M9 8l11-2M9 18c0 2-6 4-6 1s6-4 6-1zm11-2c0 2-6 4-6 1s6-4 6-1z",

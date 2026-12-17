@@ -1,14 +1,30 @@
 "use client";
 
-import { forwardRef, useMemo, useRef, type CSSProperties } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useRef, type CSSProperties } from "react";
 import HTMLFlipBook from "react-pageflip-enhanced";
 
+import type { Direction, PageDrag } from "./readerGestures";
+
+type Point = { x: number; y: number };
+export type FlipControls = {
+  turn: (direction: Direction) => void;
+  fold: (direction: Direction, y: number) => PageDrag | null;
+};
+
 type FlipEngine = {
+  getState: () => string;
+  getFlipController: () => {
+    fold: (position: Point) => void;
+    do: (position: Point) => void;
+    getCalculation: () => { getPosition: () => Point };
+    animateFlippingTo: (start: Point, end: Point, commit: boolean) => void;
+  };
   flipNext: (corner?: "top" | "bottom") => void;
   flipPrev: (corner?: "top" | "bottom") => void;
 };
 
 type ReaderFlipBookProps = {
+  controls: React.Ref<FlipControls>;
   title: string;
   author: string;
   chapterTitle: string;
@@ -80,6 +96,7 @@ export default function ReaderFlipBook(props: ReaderFlipBookProps) {
     );
 
     const turn = (direction: "next" | "previous") => {
+      if (engineRef.current?.getState() !== "read") return;
       if (direction === "next") {
         if (props.pageIndex >= props.pageCount - 1 && !props.nextChapter) props.onBoundaryNext();
         else engineRef.current?.flipNext("bottom");
@@ -90,7 +107,32 @@ export default function ReaderFlipBook(props: ReaderFlipBookProps) {
       }
     };
 
-    return <div className="reader-flip-book-shell">
+    useImperativeHandle(props.controls, () => ({
+      turn: (direction) => turn(direction === 1 ? "next" : "previous"),
+      fold(direction, y) {
+        const engine = engineRef.current;
+        if (!engine || engine.getState() !== "read" || !pageWindow[startPage + direction]) return null;
+        const controller = engine.getFlipController();
+        const { pageWidth: width, pageHeight: height } = props;
+        const corner = y < .5 ? 0 : height;
+        controller.fold({ x: direction === 1 ? width - 2 : 2, y: corner === 0 ? 2 : height - 2 });
+        return {
+          move(progress, fingerY) {
+            const lift = Math.sin(progress * Math.PI) * Math.min(height * .32, width * .4);
+            controller.do({
+              x: width * (1 - 2 * progress),
+              y: corner + (corner === 0 ? 1 : -1) * (2 + lift * Math.abs(fingerY - corner / height)),
+            });
+          },
+          release(commit) {
+            const point = controller.getCalculation().getPosition();
+            controller.animateFlippingTo(point, { x: commit ? -width : width, y: corner }, commit);
+          },
+        };
+      },
+    }));
+
+    return <div className="reader-flip-book-shell" key={`${props.pageWidth}:${props.pageHeight}`}>
       <HTMLFlipBook
         key={`${windowStart}:${hasNextChapterPreview}`}
         className="reader-flip-book"
@@ -104,16 +146,16 @@ export default function ReaderFlipBook(props: ReaderFlipBookProps) {
         maxHeight={Math.max(1, props.pageHeight)}
         startPage={startPage}
         drawShadow
-        flippingTime={720}
+        flippingTime={460}
         usePortrait
         singlePage={false}
         startZIndex={1}
         autoSize
-        maxShadowOpacity={0.42}
+        maxShadowOpacity={0.28}
         showCover={false}
         mobileScrollSupport
         clickEventForward
-        useMouseEvents
+        useMouseEvents={false}
         swipeDistance={24}
         showPageCorners={false}
         disableFlipByClick

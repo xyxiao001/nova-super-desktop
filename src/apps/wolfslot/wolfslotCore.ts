@@ -142,3 +142,19 @@ export function calculateSlotPayout(
     return total + (bets[symbol] ?? 0) * multiplier;
   }, 0);
 }
+
+// 机内总分已包含奖金。未开局的注码只占用可用分，GO 时才实际扣除。
+export function availableSlotCredits(credits: number, bonus: number, pending: number) {
+  return credits - bonus - pending;
+}
+
+export function resolveSlotGuess(choice: "small" | "big", roll: number, bonus: number) {
+  const won = choice === "small" ? roll <= 6 : roll >= 8;
+  return { bonus: won ? bonus * 2 : 0, delta: won ? bonus : -bonus };
+}
+
+export function slotStepDuration(step: number, steps: number) {
+  const ramp = Math.max(0, 1 - (step - 1) / 7);
+  const brake = Math.max(0, 1 - (steps - step) / 12);
+  return Math.round(43 + 66 * ramp ** 2 + 225 * brake ** 2);
+}
