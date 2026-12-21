@@ -52,8 +52,9 @@ import { captureReaderExcerpt, excerptLocation } from "./readerExcerpt";
 import type { EpubExcerptSource, ReaderExcerptSource } from "../../../app/readerExcerptSource";
 import { bindReaderGestures, type Direction } from "./readerGestures";
 import ReaderFlipBook, { type FlipControls } from "./ReaderFlipBook";
+import PageFolio from "./PageFolio";
 import ScrollChapter from "./ScrollChapter";
-import { chapterOffsets, chapterWindow, characterRect, pageForAnchor, positionAtFraction, textOffset, visibleAnchor } from "./readerLayout";
+import { chapterOffsets, chapterWindow, characterRect, countTextPages, pageColumns, pageForAnchor, pageRange, positionAtFraction, textOffset, visibleAnchor } from "./readerLayout";
 import ReaderNavigation from "./ReaderNavigation";
 import ReaderCompanion from "./ReaderCompanion";
 import ReaderWorker from "./reader.worker?worker";
@@ -105,7 +106,7 @@ export default function ReaderApp() {
   const [chapters, setChapters] = useState<ReaderChapter[]>([]);
   const [chapterIndex, setChapterIndex] = useState(0);
   const [pageIndex, setPageIndex] = useState(0);
-  const [pageCount, setPageCount] = useState(1);
+  const [textPages, setTextPages] = useState(1);
   const [pageWidth, setPageWidth] = useState(0);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const [anchor, setAnchor] = useState({ paragraphIndex: 0, characterOffset: 0 });
@@ -284,6 +285,8 @@ export default function ReaderApp() {
     title: followingChapter.title,
     paragraphs: chapterParagraphs(activeBook?.content ?? "", followingChapter),
   } : null, [activeBook, followingChapter, preferences.readingMode]);
+  const columns = pageColumns(pageSize.width, preferences.fontSize);
+  const pageCount = Math.ceil(textPages / columns);
   const safePageIndex = Math.min(pageIndex, pageCount - 1);
   const pageFlipEnabled = preferences.readingMode === "page" && preferences.animation === "page" && pageWidth > 0 && !reducedMotion;
   const offsets = useMemo(() => chapterOffsets(chapters), [chapters]);
@@ -298,7 +301,7 @@ export default function ReaderApp() {
     const viewport = pageViewportRef.current;
     if (!viewport) return;
     const measure = () => {
-      if (viewport.clientWidth > 0) setPageWidth(viewport.clientWidth);
+      if (viewport.clientWidth > 0) setPageWidth(viewport.getBoundingClientRect().width);
       const page = pageRef.current;
       if (page?.clientWidth && page.clientHeight) {
         setPageSize((current) => current.width === page.clientWidth && current.height === page.clientHeight
@@ -319,18 +322,20 @@ export default function ReaderApp() {
     const flow = pageFlowRef.current;
     if (!flow) return;
     const stride = pageWidth + PAGE_GAP;
-    const nextCount = Math.max(1, Math.round((flow.scrollWidth + PAGE_GAP) / stride));
+    const total = countTextPages(flow, stride, columns);
+    const nextCount = Math.ceil(total / columns);
     const turnTo = pendingLastPageRef.current ? nextCount - 1 : requestedPage.current;
     const target = turnTo ?? pageForAnchor(flow, currentAnchor(), stride);
-    pageViewportRef.current!.scrollLeft = target * stride;
+    // An odd final page still starts on the left, beyond the native scroll limit.
+    flow.style.transform = `translate3d(${-target * stride}px, 0, 0)`;
     if (turnTo !== null) {
       setAnchor(visibleAnchor(flow, "right", flow.getBoundingClientRect().left + target * stride));
     }
     requestedPage.current = null;
     pendingLastPageRef.current = false;
-    setPageCount(nextCount);
+    setTextPages(total);
     setPageIndex(target);
-  }, [chapter, pageWidth, pageSize.height, pageIndex, preferences.fontSize, preferences.lineHeight, preferences.readingMode, locationJumpToken, turn.token]);
+  }, [chapter, columns, pageWidth, pageSize.height, pageIndex, preferences.fontSize, preferences.lineHeight, preferences.readingMode, locationJumpToken, turn.token]);
 
   useEffect(() => {
     if (preferences.readingMode !== "page" || preferences.animation !== "slide" || !turn.token || reducedMotion) return;
@@ -466,7 +471,7 @@ export default function ReaderApp() {
     setActiveBook(book);
     setChapters(parsed);
     setChapterIndex(Math.min(position.chapterIndex, Math.max(0, parsed.length - 1)));
-    setPageCount(1);
+    setTextPages(1);
     setPageIndex(0);
     setScrollEnd(false);
     setBookmarks(readReaderBookmarks(book.id));
@@ -475,7 +480,7 @@ export default function ReaderApp() {
     setSearchResults([]);
     setMessage("");
     setSidebarOpen(false);
-    setImmersive(compact);
+    setImmersive(compact || (!source && preferences.readingMode === "page"));
     publishNovaActivityEvent("reading-started", "reader", {
       localResourceId: book.id,
     });
@@ -1011,8 +1016,8 @@ export default function ReaderApp() {
     <ReaderCompanion key={activeBook.id} bookId={activeBook.id} active={active} hidden={immersive} />
     <div className="reader-body">
       {sidebarOpen && <button className="reader-sidebar-scrim" aria-label="关闭目录" onClick={() => setSidebarOpen(false)}/>}
-      {sidebarOpen && <aside className="reader-chapters"><header><div><button className={sidebarTab === "chapters" ? "active" : ""} onClick={() => setSidebarTab("chapters")}>目录</button><button className={sidebarTab === "bookmarks" ? "active" : ""} onClick={() => setSidebarTab("bookmarks")}>书签</button></div><span>{sidebarTab === "chapters" ? `${chapters.length} 章` : `${bookmarks.length} 个`}</span></header>{sidebarTab === "chapters" ? <div>{chapters.map((item, index) => <button key={`${item.title}-${index}`} className={index === chapterIndex ? "active" : ""} onClick={() => selectChapter(index)}><span>{item.title}</span>{index === chapterIndex && <small>{preferences.readingMode === "scroll" ? `${Math.round(chapterProgress * 100)}%` : `${safePageIndex + 1}/${pageCount}`}</small>}</button>)}</div> : <div className="reader-bookmarks">{bookmarks.map((bookmark) => <article key={bookmark.id}><button onClick={() => jumpToLocation(bookmark)}><strong>{bookmark.chapterTitle}</strong><span>{bookmark.excerpt}</span></button><button aria-label="删除书签" title="删除书签" onClick={() => removeBookmark(bookmark.id)}>×</button></article>)}{!bookmarks.length && <p>还没有书签</p>}</div>}</aside>}
-      <main key={`${activeBook.id}-${preferences.readingMode}`} ref={stageRef} className={`reader-stage reader-stage-${preferences.readingMode} ${pageFlipEnabled ? "reader-stage-flip" : ""}`} onScroll={updateScrollProgress}>
+      {sidebarOpen && <aside className="reader-chapters"><header><div><button className={sidebarTab === "chapters" ? "active" : ""} onClick={() => setSidebarTab("chapters")}>目录</button><button className={sidebarTab === "bookmarks" ? "active" : ""} onClick={() => setSidebarTab("bookmarks")}>书签</button></div><span>{sidebarTab === "chapters" ? `${chapters.length} 章` : `${bookmarks.length} 个`}</span></header>{sidebarTab === "chapters" ? <div>{chapters.map((item, index) => <button key={`${item.title}-${index}`} className={index === chapterIndex ? "active" : ""} onClick={() => selectChapter(index)}><span>{item.title}</span>{index === chapterIndex && <small>{preferences.readingMode === "scroll" ? `${Math.round(chapterProgress * 100)}%` : `${pageRange(safePageIndex, columns, textPages)}/${textPages}`}</small>}</button>)}</div> : <div className="reader-bookmarks">{bookmarks.map((bookmark) => <article key={bookmark.id}><button onClick={() => jumpToLocation(bookmark)}><strong>{bookmark.chapterTitle}</strong><span>{bookmark.excerpt}</span></button><button aria-label="删除书签" title="删除书签" onClick={() => removeBookmark(bookmark.id)}>×</button></article>)}{!bookmarks.length && <p>还没有书签</p>}</div>}</aside>}
+      <main key={`${activeBook.id}-${preferences.readingMode}`} ref={stageRef} style={{ "--column-gap": `${PAGE_GAP}px` } as CSSProperties} className={`reader-stage reader-stage-${preferences.readingMode} ${columns === 2 ? "reader-spread" : ""} ${pageFlipEnabled ? "reader-stage-flip" : ""}`} onScroll={updateScrollProgress}>
         <article
           ref={pageRef}
           data-reader-chapter={preferences.readingMode === "page" ? chapter?.id : undefined}
@@ -1027,13 +1032,14 @@ export default function ReaderApp() {
             {chapterWindow(chapters, chapterIndex).map(item =>
               <ScrollChapter key={item.chapter.id} content={activeBook.content} {...item} />
             )}
-          </div> : <div className="reader-page-viewport" ref={pageViewportRef}><div className="reader-page-flow" ref={pageFlowRef} style={{ columnWidth: pageWidth || undefined, columnGap: PAGE_GAP }}><h1>{chapter?.title}</h1>{paragraphs.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}</div></div>}
-          <footer><span>{activeBook.author}</span><span>{preferences.readingMode === "scroll" ? `总进度 ${progress}%` : `${safePageIndex + 1} / ${pageCount} · 总进度 ${progress}%`}</span></footer>
+          </div> : <div className="reader-page-viewport" ref={pageViewportRef}><div className="reader-page-flow" ref={pageFlowRef} style={{ columnCount: columns, columnGap: PAGE_GAP }}><h1>{chapter?.title}</h1>{paragraphs.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}</div></div>}
+          {preferences.readingMode === "page" && <PageFolio index={safePageIndex} columns={columns} total={textPages} progress={progress} />}
         </article>
         {pageFlipEnabled && <ReaderFlipBook
           key={`${chapter?.id ?? "chapter"}:${pageCount}`}
           title={activeBook.title}
-          author={activeBook.author}
+          columns={columns}
+          textPages={textPages}
           chapterTitle={chapter?.title ?? ""}
           chapterId={chapter?.id ?? ""}
           paragraphs={paragraphs}
@@ -1055,7 +1061,7 @@ export default function ReaderApp() {
         {preferences.readingMode === "page" && !pageFlipEnabled && <><button className="reader-turn-zone previous" aria-label="上一页" onClick={previousPage}>‹</button><button className="reader-turn-zone next" aria-label="下一页" onClick={nextPage}>›</button></>}
       </main>
       {!immersive && <ReaderNavigation
-        chapter={preferences.readingMode === "page" ? `本章 ${safePageIndex + 1} / ${pageCount} 页` : `第 ${chapterIndex + 1} / ${chapters.length} 章`}
+        chapter={preferences.readingMode === "page" ? `本章 ${pageRange(safePageIndex, columns, textPages)} / ${textPages} 页` : `第 ${chapterIndex + 1} / ${chapters.length} 章`}
         progress={progress}
         unit={preferences.readingMode === "scroll" ? "章" : "页"}
         previous={preferences.readingMode === "scroll" ? previousChapter : () => turnPage(-1)}

@@ -40,7 +40,7 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
   const previousProgress = useRef<number | null>(null);
   const mountedRef = useRef(true);
   const [toc, setToc] = useState<EpubTocItem[]>([]);
-  const [hidden, setHidden] = useState(() => window.matchMedia("(max-width:680px),(max-width:932px) and (pointer:coarse)").matches);
+  const [hidden, setHidden] = useState(() => preferences.readingMode === "page" || window.matchMedia("(max-width:680px),(max-width:932px) and (pointer:coarse)").matches);
   const [ready, setReady] = useState(false);
   const [fixedLayout, setFixedLayout] = useState(false);
   const [panel, setPanel] = useState<"chapters" | "bookmarks" | "search" | "settings" | null>(null);

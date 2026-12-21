@@ -28,7 +28,7 @@ describe("application style loading", () => {
 
     expect(reader).toContain('import "./reader.css"');
     expect(reader).toContain('className="reader-mobile-toolbar"');
-    expect(reader).toContain("setImmersive(compact)");
+    expect(reader).toContain("setImmersive(compact || (!source && preferences.readingMode === \"page\"))");
     expect(reader).toContain("toggleMobileChrome()");
     expect(reader).toContain("DESKTOP_ICON_LONG_PRESS_MS");
     expect(reader).toContain("<ReaderFlipBook");

@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { chapterParagraphs, createChapterIndex } from "../../src/apps/reader/readerCore";
-import { chapterOffsets, chapterWindow, firstMatching, positionAtFraction, textOffset } from "../../src/apps/reader/readerLayout";
+import { chapterOffsets, chapterWindow, firstMatching, pageColumns, pageRange, positionAtFraction, textOffset } from "../../src/apps/reader/readerLayout";
 
 describe("reader layout", () => {
   const { content, chapters } = createChapterIndex("第一章 初见\n甲乙\n第二章 重逢\n丙丁戊己\n第三章 归途\n庚辛");
   const offsets = chapterOffsets(chapters);
+  it("uses two columns only when the text fits the reading area", () => {
+    expect(pageColumns(390, 18)).toBe(1);
+    expect(pageColumns(1180, 18)).toBe(2);
+    expect(pageColumns(1180, 26)).toBe(1);
+    expect(pageColumns(1920, 26)).toBe(2);
+  });
+  it("lists consecutive pages once, including an odd final page", () => {
+    expect([0, 1, 2].map(i => pageRange(i, 2, 5))).toEqual(["1–2", "3–4", "5"]);
+    expect(pageRange(2, 1, 5)).toBe("3");
+  });
   it("keeps neighboring chapters in reading order at both ends", () => {
     expect(chapterWindow(chapters, 0).map(x => x.index)).toEqual([0, 1]);
     expect(chapterWindow(chapters, 1).map(x => x.index)).toEqual([0, 1, 2]);

@@ -22,20 +22,20 @@ const configureView = value => {
     view.renderer.setAttribute('flow', readingMode === 'scroll' ? 'scrolled' : 'paginated')
     view.renderer.setAttribute('margin', '22px')
     view.renderer.setAttribute('gap', '5.5%')
-    view.renderer.setAttribute('max-inline-size', `${Math.min(760, 34 * fontSize)}px`)
+    view.renderer.setAttribute('max-inline-size', `${Math.min(840, 40 * fontSize)}px`)
     view.renderer.setAttribute('max-column-count', readingMode === 'scroll' ? '1' : '2')
     view.renderer.toggleAttribute('animated', animation === 'slide' && !motion.matches)
     if (!view.isFixedLayout) view.renderer.setStyles(`
         html { touch-action: ${readingMode === 'page' ? 'pan-y pinch-zoom' : 'auto'}; }
         html, body { color: ${palette[1]} !important; background: ${palette[0]} !important; }
         body {
-            font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif !important;
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif !important;
             font-size: ${fontSize}px !important;
             line-height: ${lineHeight} !important;
         }
         h1, h2, h3, h4, h5, h6 {
             color: inherit !important;
-            font-family: inherit !important;
+            font-family: "Songti SC", "Noto Serif CJK SC", serif !important;
             font-weight: 600 !important;
             line-height: 1.6 !important;
             border: 0 !important;

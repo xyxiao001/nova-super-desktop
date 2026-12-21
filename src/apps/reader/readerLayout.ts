@@ -57,3 +57,26 @@ export function pageForAnchor(flow: HTMLElement, anchor: Anchor, stride: number)
   const paragraph = flow.querySelector(`[data-reader-paragraph="${anchor.paragraphIndex}"]`)!;
   return Math.floor((characterRect(paragraph, anchor.characterOffset).left - flow.getBoundingClientRect().left) / stride);
 }
+
+// Leave room for two readable lines of at least 24 full-width characters
+// plus the gutter and outer margins.
+export function pageColumns(width: number, fontSize: number) {
+  return width >= Math.max(960, fontSize * 56) ? 2 : 1;
+}
+
+export function spreadPages(index: number, columns: number, total: number) {
+  const first = index * columns + 1;
+  return { first, last: Math.min(first + columns - 1, total) };
+}
+
+export function pageRange(index: number, columns: number, total: number) {
+  const { first, last } = spreadPages(index, columns, total);
+  return first === last ? String(first) : `${first}–${last}`;
+}
+
+export function countTextPages(flow: HTMLElement, stride: number, columns: number) {
+  // scrollWidth includes the unused right column on a one-page chapter.
+  const fragments = flow.lastElementChild!.getClientRects();
+  const end = fragments[fragments.length - 1].left - flow.getBoundingClientRect().left;
+  return Math.round(end * columns / stride) + 1;
+}

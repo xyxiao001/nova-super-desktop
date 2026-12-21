@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useMemo, useRef, type CSSProperties } from "react";
+import PageFolio from "./PageFolio";
 import HTMLFlipBook from "react-pageflip-enhanced";
 
 import type { Direction, PageDrag } from "./readerGestures";
@@ -26,7 +27,8 @@ type FlipEngine = {
 type ReaderFlipBookProps = {
   controls: React.Ref<FlipControls>;
   title: string;
-  author: string;
+  columns: number;
+  textPages: number;
   chapterTitle: string;
   chapterId: string;
   paragraphs: Array<{ index: number; text: string }>;
@@ -55,18 +57,18 @@ type FlipSlot =
 
 type PendingTurn = { type: "page"; pageIndex: number };
 
-const FlipPage = forwardRef<HTMLDivElement, ReaderFlipBookProps & { targetPage: number; pageLabel?: string }>(
-  function FlipPage({ title, author, chapterTitle, chapterId, paragraphs, pageCount, totalProgress, flowPageWidth, pageGap, fontSize, lineHeight, targetPage, pageLabel }, ref) {
+const FlipPage = forwardRef<HTMLDivElement, ReaderFlipBookProps & { targetPage: number; preview?: boolean }>(
+  function FlipPage({ title, columns, textPages, chapterTitle, chapterId, paragraphs, totalProgress, flowPageWidth, pageGap, fontSize, lineHeight, targetPage, preview }, ref) {
     return <div className="reader-flip-sheet" ref={ref}>
       <article data-reader-chapter={chapterId} className="reader-page reader-flip-page" style={{ "--reader-font-size": `${fontSize}px`, lineHeight } as CSSProperties}>
         <header><span>{title}</span><span>{chapterTitle}</span></header>
         <div className="reader-page-viewport">
-          <div className="reader-page-flow" style={{ columnWidth: flowPageWidth || undefined, columnGap: pageGap, transform: `translate3d(${-targetPage * (flowPageWidth + pageGap)}px, 0, 0)` }}>
+          <div className="reader-page-flow" style={{ columnCount: columns, columnGap: pageGap, transform: `translate3d(${-targetPage * (flowPageWidth + pageGap)}px, 0, 0)` }}>
             <h1>{chapterTitle}</h1>
             {paragraphs.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}
           </div>
         </div>
-        <footer><span>{author}</span><span>{pageLabel ?? `${targetPage + 1} / ${pageCount}`} · 总进度 {totalProgress}%</span></footer>
+        {preview ? <footer /> : <PageFolio index={targetPage} columns={columns} total={textPages} progress={totalProgress} />}
       </article>
     </div>;
   },
@@ -90,9 +92,9 @@ export default function ReaderFlipBook(props: ReaderFlipBookProps) {
     const startPage = Math.max(0, pageWindow.findIndex((page) => page.type === "page" && page.pageIndex === props.pageIndex));
     const flipPages = useMemo(
       () => pageWindow.map((page, index) => page.type === "nextChapter"
-        ? <FlipPage key={index} {...props} chapterId={page.id} chapterTitle={page.title} paragraphs={page.paragraphs} targetPage={0} pageLabel="1"/>
+        ? <FlipPage key={index} {...props} chapterId={page.id} chapterTitle={page.title} paragraphs={page.paragraphs} targetPage={0} preview/>
         : <FlipPage key={index} {...props} targetPage={page.pageIndex}/>),
-      [pageWindow, props.author, props.chapterTitle, props.chapterId, props.flowPageWidth, props.fontSize, props.lineHeight, props.pageCount, props.pageGap, props.paragraphs, props.title, props.totalProgress],
+      [pageWindow, props.columns, props.textPages, props.chapterTitle, props.chapterId, props.flowPageWidth, props.fontSize, props.lineHeight, props.pageCount, props.pageGap, props.paragraphs, props.title, props.totalProgress],
     );
 
     const turn = (direction: "next" | "previous") => {
