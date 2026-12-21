@@ -44,6 +44,7 @@ export type EpubEngine = {
   configure: (preferences: ReaderPreferences) => void;
   setActive: (active: boolean) => void;
   goTo: (target: string) => Promise<unknown>;
+  seek: (fraction: number) => Promise<void>;
   prev: () => Promise<unknown>;
   next: () => Promise<unknown>;
   search: (query: string) => Promise<EpubSearchResult[]>;

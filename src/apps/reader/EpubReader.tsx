@@ -1,5 +1,6 @@
 "use client";
 
+import { ReaderIcon } from "./ReaderIcon";
 import { useEffect, useRef, useState } from "react";
 import type { EpubExcerptSource, ReaderExcerptSource } from "../../../app/readerExcerptSource";
 import { publishNovaActivityEvent, readingMilestoneForProgress } from "../../../app/activityEvents";
@@ -177,13 +178,13 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
   const sidebarOpen = panel === "chapters" || panel === "bookmarks";
   return <div className={`reader-reading reader-epub immersive theme-${preferences.theme} ${hidden ? "chrome-hidden" : ""}`}>
     <header className="reader-toolbar">
-      <div className="reader-toolbar-navigation"><button aria-label="返回书架" onClick={() => { persistLocation(); onBack(); }}>←<span className="reader-toolbar-label">书架</span></button><button aria-label="打开目录" aria-expanded={sidebarOpen} onClick={() => togglePanel("chapters")}>☰</button></div>
+      <div className="reader-toolbar-navigation"><button aria-label="返回书架" onClick={() => { persistLocation(); onBack(); }}><ReaderIcon name="back" /><span className="reader-toolbar-label">书架</span></button><button aria-label="打开目录" aria-expanded={sidebarOpen} onClick={() => togglePanel("chapters")}><ReaderIcon name="contents" /></button></div>
       <div className="reader-book-heading"><strong>{book.title}</strong><small>{location?.chapterTitle}</small></div>
       <div className="reader-toolbar-actions">
-        <button aria-label="摘录到记事本" disabled={!selection} onClick={createExcerpt}>✎</button>
-        <button aria-label="搜索书内内容" aria-expanded={panel === "search"} disabled={!ready} onClick={() => togglePanel("search")}>⌕</button>
-        <button aria-label="添加书签" disabled={!ready} onClick={addBookmark}>☆</button>
-        <button aria-label="进入沉浸阅读" title="沉浸阅读" onClick={() => { setPanel(null); setHidden(true); }}>⛶</button>
+        <button aria-label="摘录到记事本" disabled={!selection} onClick={createExcerpt}><ReaderIcon name="excerpt" /></button>
+        <button aria-label="搜索书内内容" aria-expanded={panel === "search"} disabled={!ready} onClick={() => togglePanel("search")}><ReaderIcon name="search" /></button>
+        <button aria-label="添加书签" disabled={!ready} onClick={addBookmark}><ReaderIcon name="bookmark" /></button>
+        <button aria-label="进入沉浸阅读" title="沉浸阅读" onClick={() => { setPanel(null); setHidden(true); }}><ReaderIcon name="focus" /></button>
         <button aria-label="阅读设置" aria-expanded={panel === "settings"} onClick={() => togglePanel("settings")}>Aa</button>
       </div>
     </header>
@@ -196,7 +197,7 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
       <main className="reader-epub-stage">
         <iframe ref={frameRef} title={`${book.title} EPUB 正文`} src="/reader/index.html" onLoad={() => void open()} />
         {!ready && !message && <div className="reader-epub-loading">正在打开 EPUB…</div>}
-        <ReaderNavigation chapter={location?.chapterTitle ?? ""} progress={progress} disabled={!ready}
+        <ReaderNavigation unit="页" seek={fraction => run(engine => engine.seek(fraction))} chapter={location?.chapterTitle ?? ""} progress={progress} disabled={!ready}
           previous={() => run(engine => engine.prev())} next={() => run(engine => engine.next())}/>
       </main>
       {panel === "search" && <aside className="reader-search-panel"><header><label><input aria-label="搜索书内内容" placeholder="搜索当前书籍" value={query} onChange={(event) => { setQuery(event.target.value); if (!event.target.value.trim()) { setResults([]); setSearching(false); } }} /></label><button aria-label="关闭搜索" onClick={() => setPanel(null)}>×</button></header><div>{searching ? <p>正在搜索…</p> : results.map((item) => <button key={item.cfi} onClick={() => goTo(item.cfi)}><strong>{item.label}</strong><span>{item.excerpt}</span></button>)}{query && !searching && !results.length && <p>没有找到相关内容</p>}</div></aside>}
@@ -209,11 +210,11 @@ export default function EpubReader({ book, source, active, preferences, onPrefer
       </aside>}
     </div>
     <nav className="reader-mobile-toolbar" aria-label="阅读工具">
-      <button aria-label="打开目录" onClick={() => togglePanel("chapters")}><span>☰</span><small>目录</small></button>
-      <button aria-label="搜索书内内容" disabled={!ready} onClick={() => togglePanel("search")}><span>⌕</span><small>搜索</small></button>
-      <button aria-label="添加书签" disabled={!ready} onClick={addBookmark}><span>☆</span><small>书签</small></button>
+      <button aria-label="打开目录" onClick={() => togglePanel("chapters")}><span><ReaderIcon name="contents" /></span><small>目录</small></button>
+      <button aria-label="搜索书内内容" disabled={!ready} onClick={() => togglePanel("search")}><span><ReaderIcon name="search" /></span><small>搜索</small></button>
+      <button aria-label="添加书签" disabled={!ready} onClick={addBookmark}><span><ReaderIcon name="bookmark" /></span><small>书签</small></button>
       <button aria-label="阅读设置" onClick={() => togglePanel("settings")}><span>Aa</span><small>设置</small></button>
-      <button aria-label="摘录到记事本" disabled={!selection} onClick={createExcerpt}><span>✎</span><small>摘录</small></button>
+      <button aria-label="摘录到记事本" disabled={!selection} onClick={createExcerpt}><span><ReaderIcon name="excerpt" /></span><small>摘录</small></button>
     </nav>
     {message && <div className="reader-message" role="status">{message}</div>}
   </div>;

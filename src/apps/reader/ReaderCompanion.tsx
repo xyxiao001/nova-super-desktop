@@ -1,3 +1,4 @@
+import { ReaderIcon } from "./ReaderIcon";
 import { useEffect, useRef, useState } from "react";
 import { READING_BREAK_MS, READING_STATS_KEY, readReadingStats, readingDuration, recordReadingTime, startReadingClock, summarizeReading, type ReadingStats } from "./readingStats";
 
@@ -56,7 +57,10 @@ export default function ReaderCompanion({ bookId, active = false, hidden }: { bo
     <footer><button onClick={() => setWhisper((value) => (value + 1) % whispers.length)}>换句悄悄话 ↻</button>{bookId && <button onClick={() => resting ? resume() : rest()}>{resting ? "继续阅读" : "歇一会儿"}</button>}</footer>
   </>;
 
-  if (!bookId) return <section className="reader-statistics-card" aria-label="阅读统计">{content}</section>;
+  if (!bookId) return <details className="reader-library-stats">
+    <summary aria-label="阅读统计"><ReaderIcon name="stats" /><span>今日 {readingDuration(summary.today)}</span></summary>
+    <section className="reader-statistics-card" aria-label="阅读统计">{content}</section>
+  </details>;
   return <div className="reader-companion">
     <details hidden={hidden} className="reader-statistics-popover" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
       <summary aria-label="阅读统计" title="阅读统计"><span aria-hidden="true">{plant[0]}</span><time>{resting ? "休息中" : `${Math.floor(session / 60000)} 分钟`}</time></summary>

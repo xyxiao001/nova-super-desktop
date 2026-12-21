@@ -104,13 +104,13 @@ describe("application style loading", () => {
     expect(reader).toContain(".reader-page { width:100%; height:100%");
     expect(reader).toContain(".reader-page > .reader-content,.reader-page > .reader-page-viewport");
     expect(reader).toContain(".reader-page{padding-bottom:26px;font-size:calc(var(--reader-font-size) + 2px)}");
-    expect(reader).toContain(".reader-book-info>strong{font-size:19px");
+    expect(reader).toContain(".reader-book-info > strong { font-size:14px");
     expect(reader).toContain(".reader-shelf{grid-template-columns:repeat(3,minmax(0,1fr))");
     expect(reader).toContain(".reader-reading.immersive.chrome-hidden>.reader-mobile-toolbar");
     expect(reader).toContain(".reader-window:has(.reader-reading) .window-chrome{display:none}");
     expect(windowFrame).toContain("desktop-window ${app}-window");
     expect(reader).toContain(".reader-library.editing .reader-book-delete{display:block}");
-    expect(reader).toContain(".reader-manage-button{display:none}");
+    expect(reader).not.toContain(".reader-manage-button{display:none}");
     expect(reader).toContain(".reader-flip-book-shell");
     expect(reader).toContain(".reader-turn-zone:hover,.reader-turn-zone:active{background:transparent;opacity:0}");
     expect(reader).not.toContain("@keyframes readerPageForward");

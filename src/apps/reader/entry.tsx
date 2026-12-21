@@ -1,12 +1,12 @@
 "use client";
 
+import { ReaderIcon } from "./ReaderIcon";
 import "./reader.css";
 
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useWindowRuntime } from "../../platform/windows/WindowRuntime";
 import {
   chapterParagraphs,
-  locationForOffset,
   readerExcerpt,
   READER_DATA_VERSION,
   type CatalogBook,
@@ -52,6 +52,8 @@ import { captureReaderExcerpt, excerptLocation } from "./readerExcerpt";
 import type { EpubExcerptSource, ReaderExcerptSource } from "../../../app/readerExcerptSource";
 import { bindReaderGestures, type Direction } from "./readerGestures";
 import ReaderFlipBook, { type FlipControls } from "./ReaderFlipBook";
+import ScrollChapter from "./ScrollChapter";
+import { chapterOffsets, chapterWindow, characterRect, pageForAnchor, positionAtFraction, textOffset, visibleAnchor } from "./readerLayout";
 import ReaderNavigation from "./ReaderNavigation";
 import ReaderCompanion from "./ReaderCompanion";
 import ReaderWorker from "./reader.worker?worker";
@@ -106,7 +108,8 @@ export default function ReaderApp() {
   const [pageCount, setPageCount] = useState(1);
   const [pageWidth, setPageWidth] = useState(0);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [anchor, setAnchor] = useState({ paragraphIndex: 0, characterOffset: 0 });
+  const [scrollEnd, setScrollEnd] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<"chapters" | "bookmarks">("chapters");
@@ -136,8 +139,9 @@ export default function ReaderApp() {
   const workerRef = useRef<Worker | null>(null);
   const workerRequestRef = useRef(0);
   const workerPendingRef = useRef(new Map<number, { resolve: (result: ReaderWorkerPayload) => void; reject: (error: Error) => void }>());
-  const pendingLocationRef = useRef<ReaderLocation | null>(null);
-  const semanticLocationRef = useRef({ paragraphIndex: 0, characterOffset: 0 });
+  const carriedTop = useRef<number | null>(null);
+  const requestedPage = useRef<number | null>(null);
+  const currentAnchor = useEffectEvent(() => anchor);
   const progressSnapshotRef = useRef<{ bookId: string; location: ReaderLocation } | null>(null);
   const readingProgressRef = useRef<{ bookId: string; progress: number } | null>(null);
   const progressTimerRef = useRef<number | null>(null);
@@ -274,24 +278,20 @@ export default function ReaderApp() {
 
   const chapter = chapters[chapterIndex];
   const followingChapter = chapters[chapterIndex + 1];
-  const chapterContent = useMemo(() => activeBook && chapter ? activeBook.content.slice(chapter.start, chapter.end) : "", [activeBook, chapter]);
   const paragraphs = useMemo(() => chapter ? chapterParagraphs(activeBook?.content ?? "", chapter) : [], [activeBook, chapter]);
-  const nextFlipChapter = useMemo(() => followingChapter ? {
+  const nextFlipChapter = useMemo(() => preferences.readingMode === "page" && followingChapter ? {
     id: followingChapter.id,
     title: followingChapter.title,
     paragraphs: chapterParagraphs(activeBook?.content ?? "", followingChapter),
-  } : null, [activeBook, followingChapter]);
-  const paragraphSegments = useMemo(() => {
-    const segments = [];
-    for (let index = 0; index < paragraphs.length; index += 24) segments.push(paragraphs.slice(index, index + 24));
-    return segments;
-  }, [paragraphs]);
+  } : null, [activeBook, followingChapter, preferences.readingMode]);
   const safePageIndex = Math.min(pageIndex, pageCount - 1);
   const pageFlipEnabled = preferences.readingMode === "page" && preferences.animation === "page" && pageWidth > 0 && !reducedMotion;
-  const chapterProgress = preferences.readingMode === "scroll" ? scrollProgress : (safePageIndex + 1) / pageCount;
-  const completedCharacters = useMemo(() => chapters.slice(0, chapterIndex).reduce((total, item) => total + item.characterCount, 0), [chapterIndex, chapters]);
-  const totalCharacters = useMemo(() => chapters.reduce((total, item) => total + item.characterCount, 0), [chapters]);
-  const progress = activeBook && totalCharacters ? Math.round(((completedCharacters + (chapter?.characterCount ?? 0) * chapterProgress) / totalCharacters) * 100) : 0;
+  const offsets = useMemo(() => chapterOffsets(chapters), [chapters]);
+  const totalCharacters = offsets[chapters.length];
+  const atEnd = chapterIndex === chapters.length - 1 && (preferences.readingMode === "scroll" ? scrollEnd : safePageIndex === pageCount - 1);
+  const offset = textOffset(paragraphs, anchor);
+  const chapterProgress = chapter?.characterCount ? offset / chapter.characterCount : 0;
+  const progress = atEnd ? 100 : totalCharacters ? Math.round(100 * (offsets[chapterIndex] + offset) / totalCharacters) : 0;
 
   useLayoutEffect(() => {
     if (preferences.readingMode !== "page") return;
@@ -318,24 +318,19 @@ export default function ReaderApp() {
     if (preferences.readingMode !== "page" || !pageWidth) return;
     const flow = pageFlowRef.current;
     if (!flow) return;
-    const nextCount = Math.max(1, Math.round((flow.scrollWidth + PAGE_GAP) / (pageWidth + PAGE_GAP)));
-    setPageCount((current) => {
-      if (pendingLastPageRef.current) {
-        pendingLastPageRef.current = false;
-        setPageIndex(nextCount - 1);
-      } else if (current !== nextCount) {
-        const target = current > 1 ? Math.round(safePageIndex * (nextCount - 1) / (current - 1)) : pageIndex;
-        setPageIndex(Math.min(nextCount - 1, target));
-      }
-      return nextCount;
-    });
-  }, [chapterContent, pageWidth, pageSize.height, pageIndex, preferences.fontSize, preferences.lineHeight, preferences.readingMode, safePageIndex]);
-
-  useLayoutEffect(() => {
-    if (preferences.readingMode !== "page") return;
-    const viewport = pageViewportRef.current;
-    if (viewport) viewport.scrollLeft = safePageIndex * (pageWidth + PAGE_GAP);
-  }, [pageWidth, preferences.readingMode, safePageIndex, turn.token]);
+    const stride = pageWidth + PAGE_GAP;
+    const nextCount = Math.max(1, Math.round((flow.scrollWidth + PAGE_GAP) / stride));
+    const turnTo = pendingLastPageRef.current ? nextCount - 1 : requestedPage.current;
+    const target = turnTo ?? pageForAnchor(flow, currentAnchor(), stride);
+    pageViewportRef.current!.scrollLeft = target * stride;
+    if (turnTo !== null) {
+      setAnchor(visibleAnchor(flow, "right", flow.getBoundingClientRect().left + target * stride));
+    }
+    requestedPage.current = null;
+    pendingLastPageRef.current = false;
+    setPageCount(nextCount);
+    setPageIndex(target);
+  }, [chapter, pageWidth, pageSize.height, pageIndex, preferences.fontSize, preferences.lineHeight, preferences.readingMode, locationJumpToken, turn.token]);
 
   useEffect(() => {
     if (preferences.readingMode !== "page" || preferences.animation !== "slide" || !turn.token || reducedMotion) return;
@@ -353,17 +348,14 @@ export default function ReaderApp() {
 
   useEffect(() => {
     if (!activeBook || !chapter) return;
-    const semantic = preferences.readingMode === "page"
-      ? locationForOffset(paragraphs, Math.floor((safePageIndex / pageCount) * chapter.characterCount))
-      : semanticLocationRef.current;
     const location: ReaderLocation = {
       version: READER_DATA_VERSION,
       chapterId: chapter.id,
       chapterIndex,
-      paragraphIndex: semantic.paragraphIndex,
-      characterOffset: semantic.characterOffset,
+      paragraphIndex: anchor.paragraphIndex,
+      characterOffset: anchor.characterOffset,
       pageIndex: safePageIndex,
-      scrollProgress,
+      scrollProgress: chapterProgress,
       updatedAt: timestamp(),
     };
     progressSnapshotRef.current = { bookId: activeBook.id, location };
@@ -395,7 +387,7 @@ export default function ReaderApp() {
     return () => {
       if (progressTimerRef.current) window.clearTimeout(progressTimerRef.current);
     };
-  }, [activeBook, chapter, chapterIndex, pageCount, paragraphs, preferences.readingMode, progress, safePageIndex, scrollProgress]);
+  }, [activeBook, anchor, chapter, chapterIndex, pageCount, locationJumpToken, preferences.readingMode, progress, safePageIndex, chapterProgress]);
 
   useEffect(() => {
     const flushProgress = () => {
@@ -413,21 +405,34 @@ export default function ReaderApp() {
     if (!activeBook || !chapter || preferences.readingMode !== "scroll") return;
     const stage = stageRef.current;
     if (!stage) return;
-    const location = pendingLocationRef.current;
-    if (!location) return;
-    const available = Math.max(0, stage.scrollHeight - stage.clientHeight);
-    const target = location?.chapterId === chapter.id
-      ? stage.querySelector<HTMLElement>(`[data-reader-paragraph="${location.paragraphIndex}"]`)
-      : null;
-    if (target && location) {
-      const stageTop = stage.getBoundingClientRect().top;
-      const targetTop = target.getBoundingClientRect().top;
-      const characterRatio = target.textContent?.length ? location.characterOffset / target.textContent.length : 0;
-      stage.scrollTop += targetTop - stageTop + target.offsetHeight * characterRatio - READING_ANCHOR_OFFSET;
-    } else {
-      stage.scrollTop = (location?.scrollProgress ?? 0) * available;
-    }
-    pendingLocationRef.current = null;
+    const current = stage.querySelector<HTMLElement>(`[data-reader-chapter="${chapter.id}"]`)!;
+    const restore = () => {
+      const top = stage.getBoundingClientRect().top;
+      const anchor = currentAnchor();
+      const paragraph = current.querySelector(`[data-reader-paragraph="${anchor.paragraphIndex}"]`);
+      if (carriedTop.current !== null) {
+        // Keep the same line under the finger when the chapter window shifts.
+        stage.scrollTop += current.getBoundingClientRect().top - carriedTop.current;
+        carriedTop.current = null;
+      } else if (paragraph && (anchor.paragraphIndex || anchor.characterOffset)) {
+        stage.scrollTop += characterRect(paragraph, anchor.characterOffset).top - top - READING_ANCHOR_OFFSET;
+      } else {
+        stage.scrollTop += current.getBoundingClientRect().top - top;
+      }
+    };
+    restore();
+    let width = stage.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (width !== stage.clientWidth) {
+        width = stage.clientWidth;
+        restore();
+      }
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      if (scrollFrameRef.current) cancelAnimationFrame(scrollFrameRef.current);
+    };
   }, [activeBook, chapter, chapterIndex, locationJumpToken, preferences.fontSize, preferences.lineHeight, preferences.readingMode]);
 
   const activateBook = (book: StoredBook, parsed: ReaderChapter[], source?: ReaderExcerptSource) => {
@@ -456,23 +461,20 @@ export default function ReaderApp() {
     }
     setSelectedExcerpt(null);
     const compact = hasCompactReaderViewport();
-    semanticLocationRef.current = {
-      paragraphIndex: position.paragraphIndex,
-      characterOffset: position.characterOffset,
-    };
-    pendingLocationRef.current = position;
+    setAnchor({ paragraphIndex: position.paragraphIndex, characterOffset: position.characterOffset });
+    carriedTop.current = null;
     setActiveBook(book);
     setChapters(parsed);
     setChapterIndex(Math.min(position.chapterIndex, Math.max(0, parsed.length - 1)));
     setPageCount(1);
-    setPageIndex(position.pageIndex);
-    setScrollProgress(position.scrollProgress);
+    setPageIndex(0);
+    setScrollEnd(false);
     setBookmarks(readReaderBookmarks(book.id));
     setSearchOpen(false);
     setSearchQuery("");
     setSearchResults([]);
     setMessage("");
-    setSidebarOpen(!compact);
+    setSidebarOpen(false);
     setImmersive(compact);
     publishNovaActivityEvent("reading-started", "reader", {
       localResourceId: book.id,
@@ -694,23 +696,27 @@ export default function ReaderApp() {
     if (preferences.animation === "slide") setTurn((current) => ({ direction, token: current.token + 1 }));
   }, [preferences.animation]);
   const resetScroll = useCallback(() => {
-    pendingLocationRef.current = null;
-    semanticLocationRef.current = { paragraphIndex: 0, characterOffset: 0 };
-    setScrollProgress(0);
-    if (stageRef.current) stageRef.current.scrollTop = 0;
+    carriedTop.current = null;
+    setAnchor({ paragraphIndex: 0, characterOffset: 0 });
+    setScrollEnd(false);
+    setLocationJumpToken(value => value + 1);
+  }, []);
+  const turnToPage = useCallback((index: number) => {
+    requestedPage.current = index;
+    setPageIndex(index);
   }, []);
   const nextPage = useCallback(() => {
-    if (safePageIndex < pageCount - 1) setPageIndex(safePageIndex + 1);
+    if (safePageIndex < pageCount - 1) turnToPage(safePageIndex + 1);
     else if (chapterIndex < chapters.length - 1) { setChapterIndex(chapterIndex + 1); setPageIndex(0); resetScroll(); }
     else return;
     animate("forward");
-  }, [animate, chapterIndex, chapters.length, pageCount, resetScroll, safePageIndex]);
+  }, [animate, chapterIndex, chapters.length, pageCount, resetScroll, safePageIndex, turnToPage]);
   const previousPage = useCallback(() => {
-    if (safePageIndex > 0) setPageIndex(safePageIndex - 1);
+    if (safePageIndex > 0) turnToPage(safePageIndex - 1);
     else if (chapterIndex > 0) { pendingLastPageRef.current = true; setChapterIndex(chapterIndex - 1); setPageIndex(0); resetScroll(); }
     else return;
     animate("back");
-  }, [animate, chapterIndex, resetScroll, safePageIndex]);
+  }, [animate, chapterIndex, resetScroll, safePageIndex, turnToPage]);
   const turnPage = useCallback((direction: Direction) => {
     if (pageFlipEnabled) flipControls.current?.turn(direction);
     else if (direction === 1) nextPage();
@@ -764,39 +770,9 @@ export default function ReaderApp() {
   };
   const setReadingMode = (readingMode: ReadingMode) => {
     if (readingMode === preferences.readingMode) return;
-    if (readingMode === "scroll") {
-      const nextProgress = safePageIndex / pageCount;
-      const semantic = locationForOffset(paragraphs, Math.floor(nextProgress * (chapter?.characterCount ?? 0)));
-      semanticLocationRef.current = semantic;
-      pendingLocationRef.current = chapter ? {
-        version: READER_DATA_VERSION,
-        chapterId: chapter.id,
-        chapterIndex,
-        paragraphIndex: semantic.paragraphIndex,
-        characterOffset: semantic.characterOffset,
-        pageIndex: safePageIndex,
-        scrollProgress: nextProgress,
-        updatedAt: timestamp(),
-      } : null;
-      setScrollProgress(nextProgress);
-    } else {
-      setPageIndex(Math.min(pageCount - 1, Math.floor(scrollProgress * pageCount)));
-    }
     setPreferences({ ...preferences, readingMode });
   };
   const updateTypography = (patch: Pick<ReaderPreferences, "fontSize"> | Pick<ReaderPreferences, "lineHeight">) => {
-    if (preferences.readingMode === "scroll" && chapter) {
-      pendingLocationRef.current = {
-        version: READER_DATA_VERSION,
-        chapterId: chapter.id,
-        chapterIndex,
-        paragraphIndex: semanticLocationRef.current.paragraphIndex,
-        characterOffset: semanticLocationRef.current.characterOffset,
-        pageIndex: safePageIndex,
-        scrollProgress,
-        updatedAt: timestamp(),
-      };
-    }
     setPreferences({ ...preferences, ...patch });
   };
   const updateScrollProgress = () => {
@@ -806,29 +782,22 @@ export default function ReaderApp() {
       scrollFrameRef.current = null;
       const stage = stageRef.current;
       if (!stage) return;
-      const available = stage.scrollHeight - stage.clientHeight;
-      const nextProgress = available > 0 ? stage.scrollTop / available : 1;
-      const targetTop = stage.getBoundingClientRect().top + READING_ANCHOR_OFFSET;
-      const segmentElements = stage.querySelectorAll<HTMLElement>("[data-reader-segment]");
-      let visibleSegment = segmentElements[0];
-      for (const segment of segmentElements) {
-        visibleSegment = segment;
-        if (segment.getBoundingClientRect().bottom >= targetTop) break;
+      const edge = stage.getBoundingClientRect().top + READING_ANCHOR_OFFSET;
+      const sections = stage.querySelectorAll<HTMLElement>(".reader-scroll-chapter");
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > edge) break;
+        current = section;
       }
-      const paragraphElements = visibleSegment?.querySelectorAll<HTMLElement>("[data-reader-paragraph]") ?? [];
-      let visible = paragraphElements[0];
-      for (const element of paragraphElements) {
-        visible = element;
-        if (element.getBoundingClientRect().bottom >= targetTop) break;
+      const index = Number(current.dataset.index);
+      const rect = current.getBoundingClientRect();
+      if (index !== chapterIndex) {
+        carriedTop.current = rect.top;
+        setChapterIndex(index);
       }
-      if (visible) {
-        const index = Number(visible.dataset.readerParagraph ?? 0);
-        const textLength = visible.textContent?.length ?? 0;
-        const rect = visible.getBoundingClientRect();
-        const ratio = rect.height ? Math.min(1, Math.max(0, (targetTop - rect.top) / rect.height)) : 0;
-        semanticLocationRef.current = { paragraphIndex: index, characterOffset: Math.round(textLength * ratio) };
-      }
-      setScrollProgress((current) => Math.abs(current - nextProgress) >= .001 ? nextProgress : current);
+      const next = visibleAnchor(current, "bottom", edge);
+      setAnchor(previous => previous.paragraphIndex === next.paragraphIndex && previous.characterOffset === next.characterOffset ? previous : next);
+      setScrollEnd(stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1);
     });
   };
   const goLibrary = () => {
@@ -837,7 +806,10 @@ export default function ReaderApp() {
       window.clearTimeout(progressTimerRef.current);
       progressTimerRef.current = null;
     }
-    if (snapshot) saveReaderLocation(snapshot.bookId, snapshot.location);
+    if (snapshot && activeBook) {
+      saveReaderLocation(snapshot.bookId, snapshot.location);
+      saveReaderActivity({ bookId: snapshot.bookId, title: activeBook.title, author: activeBook.author, progress, lastReadAt: timestamp() });
+    }
     setActivity(readReaderActivity());
     progressSnapshotRef.current = null;
     setActiveBook(null);
@@ -883,39 +855,25 @@ export default function ReaderApp() {
   const jumpToLocation = (target: Pick<ReaderLocation, "chapterId" | "paragraphIndex" | "characterOffset">) => {
     const index = chapters.findIndex((item) => item.id === target.chapterId);
     if (index < 0) return;
-    const location: ReaderLocation = {
-      version: READER_DATA_VERSION,
-      chapterId: target.chapterId,
-      chapterIndex: index,
-      paragraphIndex: target.paragraphIndex,
-      characterOffset: target.characterOffset,
-      pageIndex: 0,
-      scrollProgress: 0,
-      updatedAt: timestamp(),
-    };
-    semanticLocationRef.current = { paragraphIndex: target.paragraphIndex, characterOffset: target.characterOffset };
-    pendingLocationRef.current = location;
+    setAnchor({ paragraphIndex: target.paragraphIndex, characterOffset: target.characterOffset });
+    setScrollEnd(false);
+    carriedTop.current = null;
     setChapterIndex(index);
-    setPageIndex(0);
-    setPreferences((current) => ({ ...current, readingMode: "scroll" }));
     setLocationJumpToken((current) => current + 1);
     setSearchOpen(false);
     if (hasCompactReaderViewport()) setSidebarOpen(false);
   };
   const addBookmark = () => {
     if (!activeBook || !chapter) return;
-    const semantic = preferences.readingMode === "page"
-      ? locationForOffset(paragraphs, Math.floor((safePageIndex / pageCount) * chapter.characterCount))
-      : semanticLocationRef.current;
-    if (bookmarks.some((item) => item.chapterId === chapter.id && item.paragraphIndex === semantic.paragraphIndex)) return;
+    if (bookmarks.some((item) => item.chapterId === chapter.id && item.paragraphIndex === anchor.paragraphIndex && item.characterOffset === anchor.characterOffset)) return;
     const bookmark: ReaderBookmark = {
       id: crypto.randomUUID(),
       bookId: activeBook.id,
       chapterId: chapter.id,
       chapterTitle: chapter.title,
-      paragraphIndex: semantic.paragraphIndex,
-      characterOffset: semantic.characterOffset,
-      excerpt: paragraphs[semantic.paragraphIndex]?.text.slice(0, 72) || chapter.title,
+      paragraphIndex: anchor.paragraphIndex,
+      characterOffset: anchor.characterOffset,
+      excerpt: paragraphs[anchor.paragraphIndex]?.text.slice(anchor.characterOffset, anchor.characterOffset + 72) || chapter.title,
       createdAt: timestamp(),
     };
     const next = [bookmark, ...bookmarks];
@@ -1005,15 +963,26 @@ export default function ReaderApp() {
   ));
 
   if (!activeBook) return <div className={`reader-library ${shelfEditing ? "editing" : ""}`}>
-    <header className="reader-library-header"><div><span className="reader-brand">阅</span><div><strong>NOVA 阅读</strong><small>{shelfEditing ? "管理书架" : `${localBooks.length + Object.keys(downloads).length} 本已存储`}</small></div></div><div className="reader-library-actions">{shelfEditing ? <button className="reader-library-done" aria-label="完成管理书架" title="完成" onClick={() => { setShelfEditing(false); setDeleteCandidate(null); }}><span aria-hidden="true">✓</span></button> : <><button className="reader-manage-button" onClick={() => setShelfEditing(true)}>管理</button><label className="reader-import-button">＋ 导入书籍<input ref={importRef} aria-label="选择要导入的 TXT 或 EPUB 书籍" type="file" accept=".txt,.epub,text/plain,application/epub+zip" onChange={(event) => { void importBook(event.target.files?.[0]); event.target.value = ""; }}/></label><button className="reader-refresh-button" aria-label="检查云端书库" title="检查云端书库" onClick={loadCatalog}>↻</button></>}</div></header>
-    <ReaderCompanion key="library-statistics" />
-    <section className="reader-library-tools">
-      <label className="reader-library-search"><span aria-hidden="true">⌕</span><input value={shelfQuery} onChange={(event) => setShelfQuery(event.target.value)} aria-label="搜索书架" placeholder="搜索书名、作者"/></label>
-      <div className="reader-library-filters">{(["all", "downloaded", "local", "cloud"] as ShelfFilter[]).map((filter) => <button key={filter} className={shelfFilter === filter ? "active" : ""} onClick={() => setShelfFilter(filter)}>{filter === "all" ? "全部" : filter === "downloaded" ? "已下载" : filter === "local" ? "本地" : "云端"}</button>)}</div>
-      <span>{storageUsage === null ? "本地存储" : `已使用 ${formatSize(storageUsage)}`}</span>
-    </section>
-    {recentBook && recentActivity && <section className="reader-continue"><span className={`reader-cover cover-${recentBook.cover}`}><i>{isEpubBook(recentBook) ? "EPUB" : "TXT"}</i><strong>{recentBook.title}</strong><small>{recentBook.author}</small></span><div><small>最近阅读</small><strong>{recentBook.title}</strong><p>{recentActivity.progress}% · {new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(recentActivity.lastReadAt)}</p><i><span style={{ width: `${recentActivity.progress}%` }}/></i></div><button onClick={() => void openBook(recentBook)}>继续阅读</button></section>}
-    {!!visibleLocalBooks.length && <><header className="reader-shelf-title"><strong>本地书籍</strong><span>{visibleLocalBooks.length} 本</span></header><section className="reader-shelf reader-local-shelf">{visibleLocalBooks.map((book) => <article className="reader-book-card manageable" key={book.id} onPointerDown={(event) => beginShelfPress(event, book.id, true)} onPointerMove={updateShelfPress} onPointerUp={finishShelfPress} onPointerCancel={finishShelfPress}><button className="reader-book-open" disabled={openingBookId === book.id} onClick={() => handleShelfOpen(book.id, () => void openBook(book))}><span className={`reader-cover cover-${book.cover}`}><i>{isEpubBook(book) ? "EPUB" : "TXT"}</i><strong>{book.title}</strong><small>{book.author}</small></span><span className="reader-book-info"><strong>{book.title}</strong><small>{book.author}</small><p>{book.description}</p><em className="downloaded">{openingBookId === book.id ? "正在整理章节…" : `继续阅读 · ${formatSize(book.size)}`}</em></span></button><button className="reader-book-delete" disabled={openingBookId === book.id} aria-label={`删除${book.title}`} title="删除本地书籍" onClick={() => setDeleteCandidate({ id: book.id, type: "local" })}>×</button>{deleteCandidate?.id === book.id && <aside className="reader-delete-confirm"><strong>移除这本书？</strong><button onClick={() => setDeleteCandidate(null)}>取消</button><button onClick={() => void removeLocalBook(book)}>删除</button></aside>}</article>)}</section></>}
+    <header className="reader-library-header">
+      <div className="reader-library-bar">
+        <h1>{shelfEditing ? "管理书架" : "我的书架"}</h1>
+        <label className="reader-library-search"><ReaderIcon name="search" /><input value={shelfQuery} onChange={(event) => setShelfQuery(event.target.value)} aria-label="搜索书架" placeholder="搜索书名、作者"/></label>
+        <div className="reader-library-actions">
+          <ReaderCompanion key="library-statistics" />
+          {shelfEditing ? <button className="reader-library-done" aria-label="完成管理书架" onClick={() => { setShelfEditing(false); setDeleteCandidate(null); }}>完成</button> : <>
+            <button className="reader-manage-button" onClick={() => setShelfEditing(true)}>管理</button>
+            <label className="reader-import-button"><ReaderIcon name="plus" />导入书籍<input ref={importRef} aria-label="选择要导入的 TXT 或 EPUB 书籍" type="file" accept=".txt,.epub,text/plain,application/epub+zip" onChange={(event) => { void importBook(event.target.files?.[0]); event.target.value = ""; }}/></label>
+          </>}
+        </div>
+      </div>
+      <div className="reader-library-tools">
+        <div className="reader-library-filters">{(["all", "downloaded", "local", "cloud"] as ShelfFilter[]).map((filter) => <button key={filter} aria-pressed={shelfFilter === filter} onClick={() => setShelfFilter(filter)}>{filter === "all" ? "全部" : filter === "downloaded" ? "已下载" : filter === "local" ? "本地" : "云端"}</button>)}</div>
+        <span>{localBooks.length + Object.keys(downloads).length} 本已存储{storageUsage !== null && ` · ${formatSize(storageUsage)}`}</span>
+        {!shelfEditing && <button aria-label="检查云端书库" title="检查云端书库" onClick={loadCatalog}><ReaderIcon name="refresh" /></button>}
+      </div>
+    </header>
+    {recentBook && recentActivity && <section className="reader-continue"><span className={`reader-cover cover-${recentBook.cover}`}><i>{isEpubBook(recentBook) ? "EPUB" : "TXT"}</i><strong>{recentBook.title}</strong><small>{recentBook.author}</small></span><div><small>最近阅读</small><strong>{recentBook.title}</strong><p>已读 {recentActivity.progress}% · {new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(recentActivity.lastReadAt)}</p><i><span style={{ width: `${recentActivity.progress}%` }}/></i></div><button onClick={() => void openBook(recentBook)}>继续阅读</button></section>}
+    {!!visibleLocalBooks.length && <><header className="reader-shelf-title"><strong>本地书籍</strong><span>{visibleLocalBooks.length} 本</span></header><section className="reader-shelf reader-local-shelf">{visibleLocalBooks.map((book) => <article className="reader-book-card manageable" key={book.id} onPointerDown={(event) => beginShelfPress(event, book.id, true)} onPointerMove={updateShelfPress} onPointerUp={finishShelfPress} onPointerCancel={finishShelfPress}><button className="reader-book-open" disabled={openingBookId === book.id} onClick={() => handleShelfOpen(book.id, () => void openBook(book))}><span className={`reader-cover cover-${book.cover}`}><i>{isEpubBook(book) ? "EPUB" : "TXT"}</i><strong>{book.title}</strong><small>{book.author}</small></span><span className="reader-book-info" title={book.description}><strong>{book.title}</strong><small>{book.author}</small><em className="downloaded">{openingBookId === book.id ? "正在整理章节…" : `${activity[book.id] ? `已读 ${activity[book.id].progress}%` : "未读"} · ${formatSize(book.size)}`}</em></span></button><button className="reader-book-delete" disabled={openingBookId === book.id} aria-label={`删除${book.title}`} title="删除本地书籍" onClick={() => setDeleteCandidate({ id: book.id, type: "local" })}>×</button>{deleteCandidate?.id === book.id && <aside className="reader-delete-confirm"><strong>移除这本书？</strong><button onClick={() => setDeleteCandidate(null)}>取消</button><button onClick={() => void removeLocalBook(book)}>删除</button></aside>}</article>)}</section></>}
     {(shelfFilter === "all" || shelfFilter === "cloud" || shelfFilter === "downloaded") && <><header className="reader-shelf-title"><strong>{shelfFilter === "downloaded" ? "已下载书籍" : "云端书库"}</strong><span>{visibleCatalog.length} 本</span></header>
     {catalogState === "loading" ? <div className="reader-state"><i/><strong>正在查看云端书库</strong></div> : catalogState === "error" ? <div className="reader-state"><strong>云端书库暂时不可用</strong><button onClick={loadCatalog}>重新检查</button></div> : <section className="reader-shelf">{visibleCatalog.map((book) => {
       const downloaded = downloads[book.id];
@@ -1021,7 +990,7 @@ export default function ReaderApp() {
       const percent = downloadProgress[book.id];
       return <article className={`reader-book-card ${downloaded ? "manageable" : ""}`} key={book.id} onPointerDown={(event) => beginShelfPress(event, book.id, !!downloaded)} onPointerMove={updateShelfPress} onPointerUp={finishShelfPress} onPointerCancel={finishShelfPress}><button className="reader-book-open" onClick={() => handleShelfOpen(book.id, () => void downloadOrOpen(book))} disabled={downloading.has(book.id) || openingBookId === book.id}>
           <span className={`reader-cover cover-${book.cover}`}><i>{isEpubBook(book) ? "EPUB" : "TXT"}</i><strong>{book.title}</strong><small>{book.author}</small></span>
-          <span className="reader-book-info"><strong>{book.title}</strong><small>{book.author}</small><p>{book.description}</p><em className={current ? "downloaded" : "cloud"}>{downloading.has(book.id) ? `正在下载 ${percent ?? 0}%` : openingBookId === book.id ? "正在整理章节…" : current ? `继续阅读 · ${formatSize(book.size)}` : downloaded ? "发现云端更新" : `云端 · ${formatSize(book.size)}`}</em></span>
+          <span className="reader-book-info" title={book.description}><strong>{book.title}</strong><small>{book.author}</small><em className={current ? "downloaded" : "cloud"}>{downloading.has(book.id) ? `正在下载 ${percent ?? 0}%` : openingBookId === book.id ? "正在整理章节…" : current ? `${activity[book.id] ? `已读 ${activity[book.id].progress}%` : "未读"} · ${formatSize(book.size)}` : downloaded ? "发现云端更新" : `云端 · ${formatSize(book.size)}`}</em></span>
         </button>{downloading.has(book.id) ? <button className="reader-book-delete cancel-download" aria-label={`取消下载${book.title}`} title="取消下载" onClick={() => cancelDownload(book.id)}>×</button> : downloaded && <button className="reader-book-delete" disabled={openingBookId === book.id} aria-label={`删除${book.title}下载`} title="删除下载" onClick={() => setDeleteCandidate({ id: book.id, type: "cloud" })}>×</button>}{deleteCandidate?.id === book.id && <aside className="reader-delete-confirm"><strong>删除本地下载？</strong><button onClick={() => setDeleteCandidate(null)}>取消</button><button onClick={() => void removeCloudDownload(book)}>删除</button></aside>}</article>;
     })}</section>}</>}
     {!visibleLocalBooks.length && !visibleCatalog.length && catalogState === "ready" && <div className="reader-state"><strong>没有匹配的书籍</strong><button onClick={() => { setShelfQuery(""); setShelfFilter("all"); }}>清除筛选</button></div>}
@@ -1038,15 +1007,15 @@ export default function ReaderApp() {
       <time>{clock.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false })}</time>
       {battery && <span className="reader-battery"><i style={{ "--battery-level": `${Math.round(battery.level * 100)}%` } as CSSProperties}/><b>{Math.round(battery.level * 100)}</b>{battery.charging && <em aria-label="正在充电">⚡</em>}</span>}
     </div>
-    <header className="reader-toolbar"><div className="reader-toolbar-navigation"><button aria-label="返回书架" title="返回书架" onClick={goLibrary}><span aria-hidden="true">←</span><span className="reader-toolbar-label">书架</span></button><button aria-label={sidebarOpen ? "关闭目录" : "打开目录"} aria-expanded={sidebarOpen} title="目录与书签" onClick={toggleSidebar}><span aria-hidden="true">☰</span><span className="reader-toolbar-label">目录</span></button></div><div className="reader-book-heading"><strong>{activeBook.title}</strong><small>{chapter?.title}</small></div><div className="reader-toolbar-actions"><button aria-label="摘录到记事本" title="摘录到记事本" disabled={!selectedExcerpt} onClick={createExcerpt}>✎</button><button aria-label="搜索书内内容" aria-expanded={searchOpen} title="搜索" onClick={toggleSearch}>⌕</button><button aria-label="添加书签" title="添加书签" onClick={addBookmark}>☆</button><button aria-label={immersive ? "退出沉浸阅读" : "进入沉浸阅读"} title={immersive ? "退出沉浸阅读" : "沉浸阅读"} onClick={toggleMobileChrome}>⛶</button><span className="reader-toolbar-progress">{progress}%</span><button aria-label="阅读设置" aria-expanded={settingsOpen} title="阅读设置" onClick={toggleSettings}>Aa</button></div></header>
+    <header className="reader-toolbar"><div className="reader-toolbar-navigation"><button aria-label="返回书架" title="返回书架" onClick={goLibrary}><span aria-hidden="true"><ReaderIcon name="back" /></span><span className="reader-toolbar-label">书架</span></button><button aria-label={sidebarOpen ? "关闭目录" : "打开目录"} aria-expanded={sidebarOpen} title="目录与书签" onClick={toggleSidebar}><span aria-hidden="true"><ReaderIcon name="contents" /></span><span className="reader-toolbar-label">目录</span></button></div><div className="reader-book-heading"><strong>{activeBook.title}</strong><small>{chapter?.title}</small></div><div className="reader-toolbar-actions"><button aria-label="摘录到记事本" title="摘录到记事本" disabled={!selectedExcerpt} onClick={createExcerpt}><ReaderIcon name="excerpt" /></button><button aria-label="搜索书内内容" aria-expanded={searchOpen} title="搜索" onClick={toggleSearch}><ReaderIcon name="search" /></button><button aria-label="添加书签" title="添加书签" onClick={addBookmark}><ReaderIcon name="bookmark" /></button><button aria-label={immersive ? "退出沉浸阅读" : "进入沉浸阅读"} title={immersive ? "退出沉浸阅读" : "沉浸阅读"} onClick={toggleMobileChrome}><ReaderIcon name="focus" /></button><button aria-label="阅读设置" aria-expanded={settingsOpen} title="阅读设置" onClick={toggleSettings}>Aa</button></div></header>
     <ReaderCompanion key={activeBook.id} bookId={activeBook.id} active={active} hidden={immersive} />
     <div className="reader-body">
       {sidebarOpen && <button className="reader-sidebar-scrim" aria-label="关闭目录" onClick={() => setSidebarOpen(false)}/>}
-      {sidebarOpen && <aside className="reader-chapters"><header><div><button className={sidebarTab === "chapters" ? "active" : ""} onClick={() => setSidebarTab("chapters")}>目录</button><button className={sidebarTab === "bookmarks" ? "active" : ""} onClick={() => setSidebarTab("bookmarks")}>书签</button></div><span>{sidebarTab === "chapters" ? `${chapters.length} 章` : `${bookmarks.length} 个`}</span></header>{sidebarTab === "chapters" ? <div>{chapters.map((item, index) => <button key={`${item.title}-${index}`} className={index === chapterIndex ? "active" : ""} onClick={() => selectChapter(index)}><span>{item.title}</span>{index === chapterIndex && <small>{preferences.readingMode === "scroll" ? `${Math.round(scrollProgress * 100)}%` : `${safePageIndex + 1}/${pageCount}`}</small>}</button>)}</div> : <div className="reader-bookmarks">{bookmarks.map((bookmark) => <article key={bookmark.id}><button onClick={() => jumpToLocation(bookmark)}><strong>{bookmark.chapterTitle}</strong><span>{bookmark.excerpt}</span></button><button aria-label="删除书签" title="删除书签" onClick={() => removeBookmark(bookmark.id)}>×</button></article>)}{!bookmarks.length && <p>还没有书签</p>}</div>}</aside>}
+      {sidebarOpen && <aside className="reader-chapters"><header><div><button className={sidebarTab === "chapters" ? "active" : ""} onClick={() => setSidebarTab("chapters")}>目录</button><button className={sidebarTab === "bookmarks" ? "active" : ""} onClick={() => setSidebarTab("bookmarks")}>书签</button></div><span>{sidebarTab === "chapters" ? `${chapters.length} 章` : `${bookmarks.length} 个`}</span></header>{sidebarTab === "chapters" ? <div>{chapters.map((item, index) => <button key={`${item.title}-${index}`} className={index === chapterIndex ? "active" : ""} onClick={() => selectChapter(index)}><span>{item.title}</span>{index === chapterIndex && <small>{preferences.readingMode === "scroll" ? `${Math.round(chapterProgress * 100)}%` : `${safePageIndex + 1}/${pageCount}`}</small>}</button>)}</div> : <div className="reader-bookmarks">{bookmarks.map((bookmark) => <article key={bookmark.id}><button onClick={() => jumpToLocation(bookmark)}><strong>{bookmark.chapterTitle}</strong><span>{bookmark.excerpt}</span></button><button aria-label="删除书签" title="删除书签" onClick={() => removeBookmark(bookmark.id)}>×</button></article>)}{!bookmarks.length && <p>还没有书签</p>}</div>}</aside>}
       <main key={`${activeBook.id}-${preferences.readingMode}`} ref={stageRef} className={`reader-stage reader-stage-${preferences.readingMode} ${pageFlipEnabled ? "reader-stage-flip" : ""}`} onScroll={updateScrollProgress}>
         <article
           ref={pageRef}
-          data-reader-chapter={chapter?.id}
+          data-reader-chapter={preferences.readingMode === "page" ? chapter?.id : undefined}
           className={`reader-page ${pageFlipEnabled ? "reader-page-measure" : ""}`}
           style={{
             "--reader-font-size": `${preferences.fontSize}px`,
@@ -1054,9 +1023,11 @@ export default function ReaderApp() {
           } as CSSProperties}
         >
           <header><span>{activeBook.title}</span><span>{chapter?.title}</span></header>
-          {preferences.readingMode === "scroll" && <h1>{chapter?.title}</h1>}
-          {preferences.readingMode === "scroll" ? <div className="reader-content">{paragraphSegments.map((segment, segmentIndex) => <section className="reader-paragraph-segment" data-reader-segment={segmentIndex} key={segmentIndex}>{segment.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}</section>)}</div> : <div className="reader-page-viewport" ref={pageViewportRef}><div className="reader-page-flow" ref={pageFlowRef} style={{ columnWidth: pageWidth || undefined, columnGap: PAGE_GAP }}><h1>{chapter?.title}</h1>{paragraphs.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}</div></div>}
-          {preferences.readingMode === "scroll" && <nav className="reader-chapter-navigation" aria-label="章节切换"><button disabled={chapterIndex === 0} onClick={previousChapter}>← 上一章</button><span>第 {chapterIndex + 1} / {chapters.length} 章</span><button disabled={chapterIndex === chapters.length - 1} onClick={nextChapter}>下一章 →</button></nav>}
+          {preferences.readingMode === "scroll" ? <div className="reader-content">
+            {chapterWindow(chapters, chapterIndex).map(item =>
+              <ScrollChapter key={item.chapter.id} content={activeBook.content} {...item} />
+            )}
+          </div> : <div className="reader-page-viewport" ref={pageViewportRef}><div className="reader-page-flow" ref={pageFlowRef} style={{ columnWidth: pageWidth || undefined, columnGap: PAGE_GAP }}><h1>{chapter?.title}</h1>{paragraphs.map((paragraph) => <p key={paragraph.index} data-reader-paragraph={paragraph.index}>{paragraph.text}</p>)}</div></div>}
           <footer><span>{activeBook.author}</span><span>{preferences.readingMode === "scroll" ? `总进度 ${progress}%` : `${safePageIndex + 1} / ${pageCount} · 总进度 ${progress}%`}</span></footer>
         </article>
         {pageFlipEnabled && <ReaderFlipBook
@@ -1077,25 +1048,30 @@ export default function ReaderApp() {
           lineHeight={preferences.lineHeight}
           controls={flipControls}
           nextChapter={nextFlipChapter}
-          onPageChange={setPageIndex}
+          onPageChange={turnToPage}
           onBoundaryPrevious={previousPage}
           onBoundaryNext={nextPage}
         />}
         {preferences.readingMode === "page" && !pageFlipEnabled && <><button className="reader-turn-zone previous" aria-label="上一页" onClick={previousPage}>‹</button><button className="reader-turn-zone next" aria-label="下一页" onClick={nextPage}>›</button></>}
-        {preferences.readingMode === "page" && !immersive && <ReaderNavigation
-          chapter={chapter.title} progress={progress} previous={() => turnPage(-1)} next={() => turnPage(1)}
-        />}
       </main>
+      {!immersive && <ReaderNavigation
+        chapter={preferences.readingMode === "page" ? `本章 ${safePageIndex + 1} / ${pageCount} 页` : `第 ${chapterIndex + 1} / ${chapters.length} 章`}
+        progress={progress}
+        unit={preferences.readingMode === "scroll" ? "章" : "页"}
+        previous={preferences.readingMode === "scroll" ? previousChapter : () => turnPage(-1)}
+        next={preferences.readingMode === "scroll" ? nextChapter : () => turnPage(1)}
+        seek={fraction => jumpToLocation(positionAtFraction(activeBook.content, chapters, offsets, fraction))}
+      />}
       {(searchOpen || settingsOpen) && <button className="reader-panel-scrim" aria-label="关闭阅读面板" onClick={() => { setSearchOpen(false); setSettingsOpen(false); }}/>}
-      {searchOpen && <aside className="reader-search-panel"><header><label><span aria-hidden="true">⌕</span><input value={searchQuery} onChange={(event) => { const value = event.target.value; setSearchQuery(value); if (!value.trim()) { setSearchResults([]); setSearching(false); } }} aria-label="搜索书内内容" placeholder="搜索当前书籍"/></label><button aria-label="关闭搜索" onClick={() => setSearchOpen(false)}>×</button></header><div>{searching ? <p>正在搜索…</p> : searchResults.map((result) => <button key={result.id} onClick={() => jumpToLocation(result)}><strong>{result.chapterTitle}</strong><span>{result.excerpt}</span></button>)}{!searching && searchQuery && !searchResults.length && <p>没有找到相关内容</p>}</div></aside>}
+      {searchOpen && <aside className="reader-search-panel"><header><label><span aria-hidden="true"><ReaderIcon name="search" /></span><input value={searchQuery} onChange={(event) => { const value = event.target.value; setSearchQuery(value); if (!value.trim()) { setSearchResults([]); setSearching(false); } }} aria-label="搜索书内内容" placeholder="搜索当前书籍"/></label><button aria-label="关闭搜索" onClick={() => setSearchOpen(false)}>×</button></header><div>{searching ? <p>正在搜索…</p> : searchResults.map((result) => <button key={result.id} onClick={() => jumpToLocation(result)}><strong>{result.chapterTitle}</strong><span>{result.excerpt}</span></button>)}{!searching && searchQuery && !searchResults.length && <p>没有找到相关内容</p>}</div></aside>}
       {settingsOpen && <aside className="reader-settings"><header><strong>阅读设置</strong><button aria-label="关闭阅读设置" onClick={() => setSettingsOpen(false)}>×</button></header><span className="reader-setting-label">阅读方式</span><div className="reading-mode-options"><button className={preferences.readingMode === "scroll" ? "active" : ""} onClick={() => setReadingMode("scroll")}>上下滚动</button><button className={preferences.readingMode === "page" ? "active" : ""} onClick={() => setReadingMode("page")}>左右翻页</button></div><span className="reader-setting-label">阅读背景</span><div className="theme-options">{(["paper", "green", "night"] as ReaderTheme[]).map((theme) => <button key={theme} className={`${theme} ${preferences.theme === theme ? "active" : ""}`} onClick={() => setPreferences({ ...preferences, theme })}>{theme === "paper" ? "纸张" : theme === "green" ? "护眼" : "夜间"}</button>)}</div><span className="reader-setting-label">字号 <output>{preferences.fontSize}px</output></span><input aria-label="字号" type="range" min="15" max="30" value={preferences.fontSize} onChange={(event) => updateTypography({ fontSize: Number(event.target.value) })}/><span className="reader-setting-label">行距 <output>{preferences.lineHeight.toFixed(1)}</output></span><input aria-label="行距" type="range" min="1.5" max="2.3" step=".1" value={preferences.lineHeight} onChange={(event) => updateTypography({ lineHeight: Number(event.target.value) })}/>{preferences.readingMode === "page" && <><span className="reader-setting-label">翻页动画</span><div className="animation-options">{(["page", "slide", "none"] as const).map((animation) => <button key={animation} className={preferences.animation === animation ? "active" : ""} onClick={() => setPreferences({ ...preferences, animation })}>{animation === "page" ? "仿真" : animation === "slide" ? "滑动" : "无"}</button>)}</div></>}<p>进度、排版设置和已下载书籍都会保存在当前设备。</p></aside>}
     </div>
     <nav className="reader-mobile-toolbar" aria-label="阅读工具">
-      <button aria-label={sidebarOpen ? "关闭目录" : "打开目录"} aria-expanded={sidebarOpen} onClick={toggleSidebar}><span aria-hidden="true">☰</span><small>目录</small></button>
-      <button aria-label="搜索书内内容" aria-expanded={searchOpen} onClick={toggleSearch}><span aria-hidden="true">⌕</span><small>搜索</small></button>
-      <button aria-label="添加书签" onClick={addBookmark}><span aria-hidden="true">☆</span><small>书签</small></button>
+      <button aria-label={sidebarOpen ? "关闭目录" : "打开目录"} aria-expanded={sidebarOpen} onClick={toggleSidebar}><span aria-hidden="true"><ReaderIcon name="contents" /></span><small>目录</small></button>
+      <button aria-label="搜索书内内容" aria-expanded={searchOpen} onClick={toggleSearch}><span aria-hidden="true"><ReaderIcon name="search" /></span><small>搜索</small></button>
+      <button aria-label="添加书签" onClick={addBookmark}><span aria-hidden="true"><ReaderIcon name="bookmark" /></span><small>书签</small></button>
       <button aria-label="阅读设置" aria-expanded={settingsOpen} onClick={toggleSettings}><span aria-hidden="true">Aa</span><small>设置</small></button>
-      <button aria-label="摘录到记事本" disabled={!selectedExcerpt} onClick={createExcerpt}><span aria-hidden="true">✎</span><small>摘录</small></button>
+      <button aria-label="摘录到记事本" disabled={!selectedExcerpt} onClick={createExcerpt}><span aria-hidden="true"><ReaderIcon name="excerpt" /></span><small>摘录</small></button>
     </nav>
     {message && <div className="reader-message" role="status">{message}</div>}
   </div>;

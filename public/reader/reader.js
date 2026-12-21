@@ -22,8 +22,8 @@ const configureView = value => {
     view.renderer.setAttribute('flow', readingMode === 'scroll' ? 'scrolled' : 'paginated')
     view.renderer.setAttribute('margin', '22px')
     view.renderer.setAttribute('gap', '5.5%')
-    view.renderer.setAttribute('max-inline-size', `${Math.min(760, 38 * fontSize)}px`)
-    view.renderer.setAttribute('max-column-count', '2')
+    view.renderer.setAttribute('max-inline-size', `${Math.min(760, 34 * fontSize)}px`)
+    view.renderer.setAttribute('max-column-count', readingMode === 'scroll' ? '1' : '2')
     view.renderer.toggleAttribute('animated', animation === 'slide' && !motion.matches)
     if (!view.isFixedLayout) view.renderer.setStyles(`
         html { touch-action: ${readingMode === 'page' ? 'pan-y pinch-zoom' : 'auto'}; }
@@ -39,7 +39,7 @@ const configureView = value => {
             font-weight: 600 !important;
             line-height: 1.6 !important;
             border: 0 !important;
-            text-align: center !important;
+            text-align: start !important;
             margin-block: 1.5em 1.2em !important;
         }
         h1 { font-size: 1.35em !important; }
@@ -156,6 +156,7 @@ window.novaEpub = {
     },
     configure: configureView,
     setActive(value) { active = value },
+    seek: fraction => view.goToFraction(fraction),
     goTo: target => view.goTo(target),
     prev: () => turn(-1),
     next: () => turn(1),
