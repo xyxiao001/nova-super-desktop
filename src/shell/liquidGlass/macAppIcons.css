@@ -9,6 +9,7 @@
 .windows-desktop.os-macos .mac-icon-art { filter:drop-shadow(0 1px 1px #17304826); }
 .windows-desktop.os-macos .icon-music { --mac-top:#ff6c88; --mac-bottom:#e92150; }
 .windows-desktop.os-macos .icon-radio { --mac-top:#ffd484; --mac-bottom:#e89442; }
+.windows-desktop.os-macos .icon-dividends { --mac-top:#25caba; --mac-bottom:#086497; }
 .windows-desktop.os-macos .icon-weather { --mac-top:#2984e5; --mac-bottom:#64c5fa; }
 .windows-desktop.os-macos .icon-photo { --mac-top:#edf1f6; --mac-bottom:#a9b4c5; }
 .windows-desktop.os-macos .icon-explorer { --mac-top:#6ae0ff; --mac-bottom:#2188ec; }

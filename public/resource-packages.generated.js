@@ -18,6 +18,15 @@ self.NOVA_RESOURCE_PACKAGES = [
     "extensions": []
   },
   {
+    "id": "dividends",
+    "pathPrefixes": [
+      "/dividends/"
+    ],
+    "exactPaths": [],
+    "destinations": [],
+    "extensions": []
+  },
+  {
     "id": "cybercity",
     "pathPrefixes": [
       "/assets/apps/cybercity/"

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="攒股收息：上传持仓截图或手动录入，自动计算 A 股与港股组合的年度股息，并把红利税一起算清楚。">
+  <meta name="theme-color" content="#123c2f">
+  <title>攒股收息 · 年度股息计算器</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ledger.css">
+  <link rel="stylesheet" href="nova.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v1.7A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8v-1.7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-.8 12.1a1.9 1.9 0 0 1-1.9 1.9H8.7a1.9 1.9 0 0 1-1.9-1.9L6 7M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5m0 3.2v.1M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.6-4.6a1.5 1.5 0 0 1 2.1 0L15 16.7m-2-2.2 1.6-1.6a1.5 1.5 0 0 1 2.1 0L20 16"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8V20Zm10-13.6 3.6 3.6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5m0-8.7v.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-percent" viewBox="0 0 24 24"><path d="m19 5-14 14M7.2 5.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Zm9.6 9.6a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V8m0 0H6.5A2.5 2.5 0 0 0 4 10.5v6A2.5 2.5 0 0 0 6.5 19h12a1.5 1.5 0 0 0 1.5-1.5V10a2 2 0 0 0-2-2M16 14h.01"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M10 3A9 9 0 1 0 21 14H10zM14 2v8h8a9 9 0 0 0-8-8Z"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="topbar">
+      <nav class="nav-main" aria-label="主导航">
+        <button data-action="holdings" class="here"><svg class="icon"><use href="#i-wallet"/></svg>我的持仓</button>
+        <button data-action="analysis"><svg class="icon"><use href="#i-chart"/></svg>持仓分析</button>
+        <button data-action="open-screener"><svg class="icon"><use href="#i-search"/></svg>选股筛选</button>
+      </nav>
+      <div class="topbar-right">
+        <span class="data-pill" id="dataPill"><span class="dot"></span><span id="dataDate">正在连接数据</span></span>
+        <button class="btn" data-action="refresh" aria-label="刷新" id="refreshBtn" title="刷新行情、分红与汇率"><svg class="icon"><use href="#i-refresh"/></svg>刷新</button>
+        <button class="btn" aria-label="备份" data-action="backup"><svg class="icon"><use href="#i-copy"/></svg>备份</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="tool-row">
+      <div id="walletBar" class="wallet-bar" hidden></div>
+      <div class="header-actions" id="headerActions" hidden>
+        <button class="btn btn-ghost" data-action="share"><svg class="icon"><use href="#i-share"/></svg>分享分析</button>
+        <button class="btn btn-ghost" data-action="open-upload"><svg class="icon"><use href="#i-upload"/></svg>截图导入</button>
+        <button class="btn btn-primary" data-action="open-manual"><svg class="icon"><use href="#i-plus"/></svg>手动添加</button>
+      </div>
+    </div>
+    <section id="emptyView">
+      <div class="welcome landscape">
+        <div class="kicker">NOVA　/　攒股收息</div>
+        <h1>我的年度股息</h1>
+        <p>添加持仓，查看税后股息、月均收入与近五年分红。</p>
+        <button class="btn" data-action="load-demo">添加示例持仓 <span>→</span></button>
+      </div>
+      <div class="empty-wallet-hint" id="emptyWalletHint" hidden></div>
+      <div class="input-mode" role="group" aria-label="录入方式">
+        <label><input type="radio" name="mode" checked>截图导入</label>
+        <label><input type="radio" name="mode" id="manualMode">手动录入</label>
+      </div>
+      <div class="intake-grid">
+        <article class="card intake-card upload-card">
+          <div class="card-heading">
+            <div>
+              
+              <h2>截图导入</h2>
+            </div>
+            <span class="tag tag-gold">本机识别</span>
+          </div>
+          <div class="dropzone" id="inlineDropzone" data-dropzone="inline" tabindex="0" role="button" aria-label="上传持仓截图">
+            <div class="drop-icon"><svg class="icon"><use href="#i-image"></use></svg></div>
+            <div class="drop-title">选择或拖入持仓截图</div>
+            <div class="drop-sub">支持 PNG / JPG / WebP · 可直接粘贴</div>
+          </div>
+          <div class="sample-row">
+            <span>试用识别</span>
+            <button class="link-btn" type="button" data-action="run-sample" data-sample="sample-holdings.png">A 股示例</button>
+            <span class="dot-sep">·</span>
+            <button class="link-btn" type="button" data-action="run-sample" data-sample="sample-holdings-hk.png">港股示例</button>
+          </div>
+          <p class="fineprint"><svg class="icon"><use href="#i-shield"></use></svg>截图在当前浏览器内识别，不会上传。</p>
+          <input type="file" id="inlineFileInput" accept="image/png,image/jpeg,image/webp" hidden>
+        </article>
+
+        <article class="card intake-card manual-card">
+          <div class="card-heading">
+            <div>
+              
+              <h2>手动录入</h2>
+            </div>
+            <span class="tag">A 股 / 港股</span>
+          </div>
+          <form id="inlineManualForm" class="manual-form" autocomplete="off" novalidate>
+            <div class="field">
+              <label for="inlineStock">股票名称或代码</label>
+              <div class="picker" data-picker="inline">
+                <svg class="icon picker-icon"><use href="#i-search"></use></svg>
+                <input id="inlineStock" class="picker-input" type="text" placeholder="搜索名称或代码，如 腾讯控股、600519" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                <div class="picker-menu" role="listbox" hidden></div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="inlineShares">持股数量（股）</label>
+                <input id="inlineShares" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 1000">
+              </div>
+              <div class="field">
+                <label for="inlineCost">成本价（选填）</label>
+                <input id="inlineCost" type="number" min="0" step="0.001" inputmode="decimal" placeholder="用于计算成本股息率">
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit"><svg class="icon"><use href="#i-plus"></use></svg>加入持仓</button>
+          </form>
+
+          <p class="fineprint">持仓保存在本机，添加后自动获取行情与分红。</p>
+        </article>
+      </div>
+
+    </section>
+
+    <section id="dashboardView" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <details class="about"><summary>计算口径与数据说明</summary><div class="footer-grid">
+      <div>
+        <div class="footer-brand"><img width="30" height="30" alt="" src="favicon.svg"><strong>攒股收息</strong></div>
+        <p>把复杂的行情、分红与红利税，整理成一张清楚的年度现金流账单。</p>
+      </div>
+      <div>
+        <h4>计算口径</h4>
+        <p>年度股息 = 各持仓近 12 个月已实施每股现金分红 × 当前持股数。港股按汇率折算人民币；未实施预案、送转股与实物分派不计入。</p>
+      </div>
+      <div>
+        <h4>税率假设</h4>
+        <p>A 股个人投资者按持股期限：超过 1 年暂免，1 个月至 1 年实际税负 10%，1 个月以内 20%；港股通按 20% 代扣。实际税额以券商与税务机关为准。</p>
+      </div>
+      <div>
+        <h4>数据说明</h4>
+        <p>行情、分红与汇率来自公开数据接口，可能有延迟；分红方案以公司公告为准。本页面仅作估算，不构成任何投资建议。</p>
+        <div class="footer-links">
+          <button class="link-btn" type="button" data-action="export-data">导出持仓备份</button>
+          <span aria-hidden="true">·</span>
+          <button class="link-btn" type="button" data-action="import-data">导入备份</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+    </details>
+    <div class="footer-bottom">
+      <span>股票名单、基金资料与选股快照随应用更新</span>
+      <span>数据仅供研究参考 · 投资有风险</span>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

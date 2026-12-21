@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>持仓分析 · 攒股收息</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ledger.css">
+  <link rel="stylesheet" href="nova.css">
+</head>
+<body class="shared">
+  <main>
+    <canvas id="report" aria-label="持仓分析报告"></canvas>
+    <div class="dialog-actions"><a href="/" class="btn btn-ghost">返回 NOVA 桌面</a><button id="download" class="btn btn-primary">保存图片</button></div>
+  </main>
+  <script type="module">
+    import {paintReport,downloadReport} from './report.js';
+    const canvas=document.querySelector('#report');
+    function show(){
+      const bytes=Uint8Array.from(atob(location.hash.slice(1)),ch=>ch.charCodeAt(0));
+      const report=JSON.parse(new TextDecoder().decode(bytes));
+      paintReport(canvas,report);
+    }
+    show();
+    window.addEventListener('hashchange',show);
+    document.querySelector('#download').onclick=()=>downloadReport(canvas);
+  </script>
+</body>
+</html>

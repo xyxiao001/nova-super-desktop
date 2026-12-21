@@ -3,6 +3,7 @@
 .windows-desktop .nova-app-icon svg { width:85%; height:85%; display:block; overflow:visible; filter:drop-shadow(0 1px 1px #14223d30); }
 .windows-desktop .icon-music { --icon-paper:#ff647f; --icon-edge:#ed2459; }
 .windows-desktop .icon-radio { --icon-paper:#ffc34d; --icon-edge:#f17b22; }
+.windows-desktop .icon-dividends { --icon-paper:#21c5ac; --icon-edge:#096799; }
 .windows-desktop .icon-weather { --icon-paper:#43b8ff; --icon-edge:#1c6bdc; }
 .windows-desktop .icon-photo { --icon-paper:#e9e8f0; --icon-edge:#adafbe; --icon-ink:#374153; }
 .windows-desktop .icon-explorer { --icon-paper:#51bdff; --icon-edge:#2482e5; --icon-ink:#123e6c; }

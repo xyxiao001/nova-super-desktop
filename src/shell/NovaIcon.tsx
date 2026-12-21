@@ -5,6 +5,7 @@ const folder = <><path fill="currentColor" opacity=".4" d="M3 20V8a2 2 0 0 1 2-2
 const icons: Record<AppIconName, [string, ReactNode]> = {
   music: ["#ff2c6d", <><path d="M10 23V8l16-4v16M10 13l16-4" strokeWidth="2.4"/><g fill="currentColor"><ellipse cx="6.5" cy="23.5" rx="4" ry="3.3"/><ellipse cx="22.5" cy="20" rx="4" ry="3.3"/></g></>],
   radio: ["#ff7316", <><path d="m7 10 16-7"/><rect x="3" y="10" width="26" height="17" rx="4"/><circle cx="11" cy="18.5" r="4" fill="currentColor"/><path d="M20 16h5m-5 5h2"/></>],
+  dividends: ["#008e91", <><path d="M5 27v-7m7 7V16m7 11V12m7 15V6" strokeWidth="3.5"/><circle cx="8" cy="8" r="5" fill="#ffd671" stroke="none"/></>],
   weather: ["#119fff", <><circle cx="20" cy="11" r="7" stroke="none" fill="#ffdb87"/><path fill="currentColor" d="M7 25a5 5 0 0 1 0-10 7 7 0 0 1 14 1 5 5 0 0 1 3 9Z"/></>],
   photo: ["#9357ff", <><circle cx="16" cy="16" r="12"/>{Array.from({length:6},(_,i)=><path key={i} d="m10 6 6 5-5 7" transform={`rotate(${i*60} 16 16)`}/>)}</>],
   explorer: ["#147aff", folder],

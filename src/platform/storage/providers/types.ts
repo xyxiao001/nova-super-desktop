@@ -5,6 +5,7 @@ export type BuiltInStorageProviderId =
   | "games"
   | "reading"
   | "focus"
+  | "dividends"
   | "settings"
   | "other";
 export type StorageProviderId = string;

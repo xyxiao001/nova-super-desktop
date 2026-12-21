@@ -76,12 +76,25 @@ describe("storage providers", () => {
       "desktop",
       "reader",
       "calendar",
+      "music",
       "games",
+      "music-history",
       "reading",
       "focus",
+      "dividends",
       "settings",
       "other",
     ]);
+  });
+
+  it("keeps dividend accounts separate from desktop settings", async () => {
+    localStorage.setItem("nova-dividends-wallets-v1", "accounts");
+    localStorage.setItem("nova-settings", "{}");
+    const provider = await getStorageProviderById("dividends");
+    expect(await provider.exportData()).toEqual({ localStorage: { "nova-dividends-wallets-v1": "accounts" } });
+    await provider.clear();
+    expect(localStorage.getItem("nova-dividends-wallets-v1")).toBeNull();
+    expect(localStorage.getItem("nova-settings")).toBe("{}");
   });
 
   it("keeps desktop presentation and calendar choices with local settings", () => {
@@ -187,7 +200,9 @@ describe("storage providers", () => {
     }]);
   });
 
-  it("round-trips Magic Tower and calendar data through a version 3 NOVA backup", async () => {
+  it("round-trips dividend accounts, Magic Tower and calendar data through a version 3 NOVA backup", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    localStorage.setItem("nova-dividends-wallets-v1", "accounts");
     const calendarEvent: CalendarEvent = {
       id: "calendar-event",
       title: "项目同步",
@@ -215,7 +230,9 @@ describe("storage providers", () => {
 
     await (await getStorageProviderById("games")).clear();
     await (await getStorageProviderById("calendar")).clear();
+    await (await getStorageProviderById("dividends")).clear();
     await restoreNovaBackup(await parseNovaBackup(JSON.stringify(backup)));
+    expect(localStorage.getItem("nova-dividends-wallets-v1")).toBe("accounts");
 
     expect(localStorage.getItem("HumanBreak_settings")).toBe("hard");
     expect(await readMagicTowerRecords()).toEqual([{ key: "save1", value: "complete-save" }]);

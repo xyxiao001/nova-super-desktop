@@ -27,7 +27,7 @@ describe("appRegistry", () => {
   it("defines a compact pinned page and groups every launcher app", () => {
     const groupIds = new Set(START_APP_GROUPS.map((group) => group.id));
 
-    expect(START_PINNED_APPS).toHaveLength(8);
+    expect(START_PINNED_APPS).toHaveLength(10);
     expect(START_PINNED_APPS.every((app) => app.launcher)).toBe(true);
     expect(LAUNCHER_APPS.every((app) => app.startGroup && groupIds.has(app.startGroup))).toBe(true);
     expect(APP_REGISTRY.calendar).toMatchObject({

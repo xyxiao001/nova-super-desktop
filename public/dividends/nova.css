@@ -1,0 +1,100 @@
+:root {
+  --bg: #eef4fc;
+  --surface-2: #f7faff;
+  --surface-3: #edf3fb;
+  --ink: #142a48;
+  --ink-2: #415675;
+  --muted: #61748e;
+  --line: #dae4f1;
+  --line-strong: #c8d7ea;
+  --green: #135fc8;
+  --green-2: #155cb5;
+  --green-3: #237ad9;
+  --green-soft: #e4f0ff;
+  --width: min(1360px, calc(100% - 44px));
+  --shadow-sm: 0 4px 16px #233f6c08, 0 1px 2px #233f6c08;
+  --shadow-md: 0 14px 34px #21376117;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body {background: radial-gradient(ellipse at 95% 0, #dbf4fa, transparent 56%), linear-gradient(135deg,#e6efff,#f5f7fc); background-attachment: fixed}
+.mast {position:sticky; top:0; z-index:45; background:#f7fbffdf; backdrop-filter:blur(22px)}
+.topbar {display:flex; height:60px; padding:0; align-items:center; gap:8px}
+.nav-main,.input-mode {align-self:center; background:#e6edf7; border-radius:12px; padding:4px; gap:3px; height:auto}
+.nav-main button,.input-mode label {display:flex; align-items:center; justify-content:center; font-size:14px; height:34px; border-radius:9px; padding:0 16px; color:var(--ink-2); cursor:pointer}
+.nav-main button.here,.input-mode label:has(:checked) {color:var(--green); background:white; box-shadow:0 2px 5px #253c641a}
+.nav-main button.here:after {display:none}
+.nav-main button:hover:not(.here),.topbar-right .btn:hover {background:#ffffffa8}
+.tool-row {padding:14px 0}
+.wallet-tab.active {background:#fff; box-shadow:inset 0 0 0 1px #c9ddf7}
+.wallet-tab.active small {background:var(--green-soft)}
+.btn-primary {background:linear-gradient(#2478ec,#105bc9); box-shadow:0 3px 8px #105bc926,inset 0 1px #ffffff40}
+.btn-primary:hover {background:#0d54bf}
+.btn-ghost {color:var(--ink-2)}
+.landscape {background:#102f60 url("vista.svg") right center / auto 126% no-repeat}
+.welcome {padding:21px 28px; box-shadow:0 6px 20px #143f7817}
+.welcome h1 {font-size:29px; line-height:1.35; margin:5px 0}
+.welcome p,.income-split,.tax-edit {color:#daebff}
+.welcome p {font-size:14px}
+.welcome .btn {height:34px; padding-inline:13px; background:#ffffff1a; border:1px solid #ffffff54; color:white; margin-top:14px; font-size:13px}
+.welcome .btn:hover,.tax-edit:hover {background:#ffffff35}
+.empty-wallet-hint {padding:13px 2px; font-size:13px}
+.card,.overview {background:#ffffffed; border:1px solid #ffffff; box-shadow:var(--shadow-sm)}
+.input-mode {display:none}
+.intake-grid {gap:16px}
+.intake-card {padding:18px 22px; min-width:0}
+.card-heading {margin-bottom:14px; align-items:center}
+.card-heading h2 {font-size:17px}
+.tag {border:0; color:var(--green); background:var(--green-soft)}
+.tag-gold {background:#ddf6ef; color:#087258}
+.dropzone {background:linear-gradient(135deg,#f4f9ff,#ebf4ff); border-color:#9ebfe6; min-height:154px; padding:14px; flex:1}
+.drop-icon {background:linear-gradient(150deg,#57afff,#1561d7); color:white; border:0; box-shadow:0 5px 12px #155ab02b; width:46px; height:46px}
+.sample-row,.fineprint {margin-top:11px}
+.manual-form {gap:11px}
+.field input:focus,.shares-input:focus,.cost-input:focus {border-color:var(--green-3); box-shadow:0 0 0 3px #2077ee1c}
+.picker-opt:hover,.picker-opt.active,.ledger .ht-row:hover,.ledger .ht-row.is-open {background:#eff6ff}
+.income {padding:22px 26px; min-height:194px; background-size:cover}
+.tax-edit {margin-top:14px}
+.ledger,.comparison,.wallet-overview {margin-top:16px}
+.ledger-controls {padding:15px 20px}
+.ledger .ht-head {background:#f1f6fd; color:var(--ink-2)}
+.ledger .ht-row {border-color:var(--line)}
+.site-footer {margin-top:16px}
+button:focus-visible,.input-mode label:has(:focus-visible),.dropzone:focus-visible {outline:2px solid #469cff; outline-offset:2px}
+@media (max-width:800px) {
+  :root {--width:calc(100% - 24px)}
+  .nav-main button {padding:0 10px; font-size:13px}
+  .tool-row:has(.header-actions:not([hidden])) {position:static; background:none}
+  .welcome {padding:18px; background-size:auto 110%}
+  .welcome h1 {font-size:24px}
+  .welcome p {font-size:13px; max-width:65%}
+  .intake-card {padding:16px}
+  .income {min-height:auto; padding:18px}
+}
+@media (max-width:700px) {
+  body:not(.no-ocr) .input-mode {display:flex; margin-bottom:10px}
+  .input-mode label {flex:1; position:relative}
+  .input-mode input {opacity:0; position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .intake-grid {grid-template-columns:minmax(0,1fr)}
+  .input-mode:has(#manualMode:checked) + .intake-grid .upload-card,
+  body:not(.no-ocr) .input-mode:has(#manualMode:not(:checked)) + .intake-grid .manual-card {display:none}
+  .card-heading h2 {font-size:15px}
+  .topbar-right .btn {font-size:0; gap:0; padding:0; width:32px}
+  .topbar-right .icon {width:18px; height:18px}
+  .landscape {background-image:linear-gradient(90deg,#102f60eb,transparent 90%),url("vista.svg"); background-size:cover,auto 100%; background-position:center,82% center}
+}
+@media (max-width:480px) {
+  .nav-main {flex:1; gap:0}
+  .nav-main button {flex:1; padding:0 3px; font-size:12px}
+  .nav-main .icon {display:none}
+  .topbar {gap:3px; height:53px}
+  .wallet-manage {padding:4px}
+  .welcome p {max-width:70%}
+}
+.ledger {scroll-margin-top:72px}
+.analysis-stock {color:var(--green-2); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.analysis-stock:hover {text-decoration:underline}
+.analysis-stock span {font-size:11px; color:var(--green-3)}
+.year-col:not(.current,.zero) .year-bar {background:linear-gradient(#68affd,#1763cb)}
+.bar-cell:not(.cash-bar) i i {background:var(--green-3)}
+.highlight {background:var(--green-soft)}
+.toast.success {background:#153459}

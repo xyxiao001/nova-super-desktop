@@ -25,6 +25,7 @@ export const localStorageCategory = (key: string): LocalCategoryId => {
     || key.startsWith(MAGIC_TOWER_STORAGE_PREFIX)
   ) return "games";
   if (key.startsWith("nova-reader-")) return "reading";
+  if (key.startsWith("nova-dividends-")) return "dividends";
   if (key.startsWith("nova-focus-")) return "focus";
   if (
     key === "nova-settings"
